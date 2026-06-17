@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.binaryveritas.gallery</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/nterlace/Apps/ComfyUI/venv/bin/python</string>
+        <string>/Users/nterlace/Apps/ComfyUI/scripts/bv_build_gallery.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/nterlace/Apps/ComfyUI</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/nterlace</string>
+    </dict>
+    <key>WatchPaths</key>
+    <array>
+        <string>/Users/nterlace/Apps/ComfyUI/output/BinaryVeritas</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/gallery.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/gallery.err.log</string>
+</dict>
+</plist>
