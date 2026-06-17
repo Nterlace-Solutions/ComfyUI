@@ -106,5 +106,25 @@ every run so images always differ.
 
 ## Token note
 
-~24 `claude -p` calls/day, indefinitely, each a tiny prompt-writing task on a
-small model. Cadence is one line in the plist if throttling is wanted later.
+Zero external LLM cost — see the implementation note below; prompts are written
+by the local gemma model, not an external API.
+
+## Implementation deviations (2026-06-17)
+
+Two things changed during implementation, both validated live:
+
+1. **Prompt engine: local gemma, not `claude -p`.** Headless `claude -p` is
+   unauthenticated in this environment (OAuth refresh is handled by the running
+   app, so a standalone subprocess gets HTTP 401). Instead, prompt generation is
+   done in-graph by a `TextGenerate(gemma4_e4b_it)` node whose `generated_text`
+   feeds `CLIPTextEncode`. Fully local, no API key, no cost, fresh + seed-varied
+   each run. This collapses the design into one self-contained graph; the driver
+   patches two seeds (gemma prompt seed + noise seed) and the standalone
+   `bv_prompt.py` is no longer needed.
+
+2. **MPS memory cap must be lifted on the server.** The two Ideogram 4 fp8
+   models + text encoders exceed the default ~34 GiB MPS per-process cap on this
+   64 GB Mac, OOMing at VAE decode. The ComfyUI **server** must be launched with
+   `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0`. See `docs/binary-veritas-routine.md`.
+
+Per-image render time on this hardware is ~20 min, which fits the hourly cadence.
