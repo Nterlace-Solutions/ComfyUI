@@ -1,4 +1,29 @@
 {
+  "clip_gemma": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "gemma4_e4b_it_fp8_scaled.safetensors", "type": "ideogram4", "device": "default" }
+  },
+  "textgen": {
+    "class_type": "TextGenerate",
+    "inputs": {
+      "clip": ["clip_gemma", 0],
+      "prompt": "You are a creative director for Binary Veritas, a tech / AI / data brand. Its visual identity: dark backgrounds, glowing data and circuitry, abstract binary and 'truth' themes, sleek futuristic composition, high contrast, cinematic lighting. Output ONLY one vivid single-line image-generation prompt for a striking, recognizably on-brand Binary Veritas image. Vary the subject each time. No preamble, no quotes, no markdown. End with: Binary Veritas brand, vertical phone wallpaper composition.",
+      "max_length": 300,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.9,
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.seed": 0,
+      "thinking": false,
+      "use_default_template": true
+    }
+  },
+  "prompt_preview": {
+    "class_type": "PreviewAny",
+    "inputs": { "source": ["textgen", 0] }
+  },
   "unet_cond": {
     "class_type": "UNETLoader",
     "inputs": { "unet_name": "ideogram4_fp8_scaled.safetensors", "weight_dtype": "default" }
@@ -25,7 +50,7 @@
   },
   "clip_encode": {
     "class_type": "CLIPTextEncode",
-    "inputs": { "clip": ["clip", 0], "text": "%%PROMPT%%" }
+    "inputs": { "clip": ["clip", 0], "text": ["textgen", 0] }
   },
   "zeroout": {
     "class_type": "ConditioningZeroOut",
