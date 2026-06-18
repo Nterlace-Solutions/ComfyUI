@@ -23,11 +23,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.bv_quotes import pick_random  # noqa: E402
+from scripts.bv_blockcheck import is_blocked  # noqa: E402
 
 SERVER = "http://127.0.0.1:8188"
 TEMPLATE = ROOT / "workflows" / "binary_veritas_api.json"
+IMG_DIR = ROOT / "output" / "BinaryVeritas"
 LOGFILE = ROOT / "logs" / "binary_veritas.log"
 GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
+MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
 
 SCENE_INSTRUCTION = (
     "You design image scenes for inspirational posters. Given a quote, invent ONE "
@@ -143,34 +146,57 @@ def build_caption(scene: dict, quote: str, source: str) -> dict:
     return cap
 
 
+def render_once(quote, source):
+    """Generate one image (scene + quote). Return (filename, blocked_bool) or None."""
+    scene = gen_scene(quote, source, random.randint(0, 2**31 - 1))
+    if scene is None:
+        scene = copy.deepcopy(FALLBACK_SCENE)
+    caption = build_caption(scene, quote, source)
+    graph = copy.deepcopy(json.load(open(TEMPLATE)))
+    graph["clip_encode"]["inputs"]["text"] = json.dumps(caption, ensure_ascii=False)
+    graph["noise"]["inputs"]["noise_seed"] = random.randint(0, 2**63 - 1)
+    try:
+        pid = submit(graph)
+    except urllib.error.HTTPError as e:
+        log(f"ERROR: /prompt HTTP {e.code}: {e.read().decode()[:300]}")
+        return None
+    except Exception as e:
+        log(f"ERROR: /prompt failed: {e}")
+        return None
+    outs = poll(pid, tries=300, interval=10)  # up to ~50 min (render + any queue)
+    if not outs:
+        log(f"ERROR: render {pid} did not complete")
+        return None
+    imgs = outs.get("save", {}).get("images", [])
+    if not imgs:
+        return None
+    fn = imgs[0]["filename"]
+    return fn, is_blocked(IMG_DIR / fn)
+
+
 def main() -> int:
     if not server_up():
         log("SKIP: ComfyUI server not reachable at 127.0.0.1:8188")
         return 0
 
     quote, source = pick_random()
-    scene = gen_scene(quote, source, random.randint(0, 2**31 - 1))
-    used_fallback = scene is None
-    if used_fallback:
-        scene = copy.deepcopy(FALLBACK_SCENE)
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        result = render_once(quote, source)
+        if result is None:
+            return 0  # error already logged; try again next hour
+        fn, blocked = result
+        if not blocked:
+            log(f"OK {fn} quote={quote!r} source={source!r}"
+                + (f" (after {attempt} attempts)" if attempt > 1 else ""))
+            return 0
+        # Ideogram safety-refusal card: discard and re-roll.
+        try:
+            (IMG_DIR / fn).unlink()
+        except OSError:
+            pass
+        log(f"BLOCKED {fn} (attempt {attempt}/{MAX_ATTEMPTS}) — discarded, re-rolling")
 
-    caption = build_caption(scene, quote, source)
-    graph = copy.deepcopy(json.load(open(TEMPLATE)))
-    graph["clip_encode"]["inputs"]["text"] = json.dumps(caption, ensure_ascii=False)
-    noise = random.randint(0, 2**63 - 1)
-    graph["noise"]["inputs"]["noise_seed"] = noise
-
-    try:
-        pid = submit(graph)
-    except urllib.error.HTTPError as e:
-        log(f"ERROR: /prompt HTTP {e.code}: {e.read().decode()[:300]}")
-        return 0
-    except Exception as e:
-        log(f"ERROR: /prompt failed: {e}")
-        return 0
-
-    tag = " [scene=FALLBACK]" if used_fallback else ""
-    log(f"QUEUED prompt_id={pid} noise={noise} quote={quote!r} source={source!r}{tag}")
+    log(f"GAVE UP after {MAX_ATTEMPTS} blocked attempts quote={quote!r}")
     return 0
 
 

@@ -15,6 +15,10 @@ from pathlib import Path
 
 from PIL import Image
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.bv_blockcheck import is_blocked  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "output" / "BinaryVeritas"
 GALLERY_DIR = ROOT / "gallery"
@@ -56,6 +60,8 @@ def collect():
     pngs = sorted(IMG_DIR.glob("BV_*.png"), key=lambda p: p.stat().st_mtime, reverse=True)
     items = []
     for p in pngs:
+        if is_blocked(p):
+            continue  # never display an Ideogram safety-refusal card
         quote, scene = caption_from_png(p)
         if quote or scene:
             cache[p.name] = {"quote": quote, "scene": scene}
