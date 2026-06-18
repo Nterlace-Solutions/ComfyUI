@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.bv_quotes import pick_random  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402
+from scripts.bv_logo import stamp  # noqa: E402
 
 SERVER = "http://127.0.0.1:8188"
 TEMPLATE = ROOT / "workflows" / "binary_veritas_api.json"
@@ -198,6 +199,7 @@ def main() -> int:
             return 0  # error already logged; try again next hour
         fn, blocked = result
         if not blocked:
+            stamp(IMG_DIR / fn)  # composite the Binary Veritas logo
             log(f"OK {fn} quote={quote!r} source={source!r}"
                 + (f" (after {attempt} attempts)" if attempt > 1 else ""))
             return 0
