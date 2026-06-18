@@ -104,8 +104,8 @@ def ensure_logo() -> None:
         generate()
 
 
-def stamp(image_path, width_frac: float = 0.48, bottom_margin_frac: float = 0.028,
-          opacity: float = 0.92) -> bool:
+def stamp(image_path, width_frac: float = 0.26, bottom_margin_frac: float = 0.03,
+          opacity: float = 1.0) -> bool:
     """Composite the logo onto image_path (bottom-centre), preserving PNG metadata."""
     ensure_logo()
     try:
