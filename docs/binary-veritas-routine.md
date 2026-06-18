@@ -1,22 +1,29 @@
-# Binary Veritas hourly image routine
+# Binary Veritas hourly inspiration routine
 
-Generates one on-brand **Binary Veritas** image every hour with the local
-Ideogram 4 model in ComfyUI. The prompt for each image is written fresh, on the
-fly, by the local **gemma** model (no external API, no API key, no cost), then
-rendered by Ideogram 4 at portrait phone resolution (832×1472).
+Every hour, generates one portrait poster (832×1472): an **inspiring quote**
+(Bible verse or famous quote) lettered onto an **AI-designed scene**, rendered
+locally with Ideogram 4. No external API, no API key, no cost.
 
 ## How it works
 
-One self-contained ComfyUI graph does everything:
+The hourly driver (`scripts/binary_veritas_generate.py`) does this each run:
 
-1. `CLIPLoader(gemma4_e4b_it)` → `TextGenerate` writes a fresh, seed-varied
-   Binary Veritas prompt (tech / AI / data aesthetic) from a baked-in brief.
-2. That prompt flows straight into `CLIPTextEncode` and the Ideogram 4
-   dual-model AuraFlow pipeline.
-3. `SaveImage` writes the result to `output/BinaryVeritas/`.
+1. **Pick a quote** — a curated entry from `scripts/bv_quotes.py` (vetted Bible
+   verses + famous quotes). The text is driver-controlled, so it is always exact.
+2. **Design a scene** — the local `gemma` model writes an Ideogram 4 JSON caption
+   for a fitting, varied scene (nature, people, cosmic, cities… cohesive cinematic
+   look). gemma never touches the quote text.
+3. **Assemble + render** — the driver inserts the exact quote as a `text` element
+   in the JSON caption and renders with the Ideogram 4 dual-model pipeline.
+4. **Block check + re-roll** — Ideogram 4's safety filter occasionally false-
+   positives and returns a grey "Image blocked by safety filter" card. The driver
+   detects it (`scripts/bv_blockcheck.py`), discards it, and re-rolls a fresh
+   scene + seed — up to 4 attempts — so **only a clean image is ever kept**.
+5. `SaveImage` writes the poster to `output/BinaryVeritas/`.
 
-The hourly driver just randomizes two seeds (the gemma prompt seed and the
-diffusion noise seed) and queues the graph. It does **not** wait for the render.
+Because it waits for each render and may re-roll, a run can take 20–80 min.
+launchd runs only one instance at a time, so a long run simply skips the next
+hourly fire until it finishes.
 
 ## ⚠️ Required: launch the ComfyUI server with the MPS memory cap lifted
 
@@ -29,32 +36,27 @@ cd /Users/nterlace/Apps/ComfyUI
 PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 venv/bin/python main.py
 ```
 
-With ~34 GB of models and 64 GB physical, ~30 GB of headroom remains, so lifting
-the cap is safe here. If you start ComfyUI without this variable, the hourly job
-will queue jobs that fail at the VAE-decode step and no image will be produced.
-
-## Performance
-
-Each image takes roughly **20 minutes** on this Mac (the dual-model guider runs
-both fp8 models every step, 28 steps). That fits comfortably inside the hourly
-cadence. If the server is busy/slow and a run is still going when the next hour
-fires, jobs simply queue and run in order.
+~30 GB of headroom remains on 64 GB, so lifting the cap is safe. Without it,
+every render fails at VAE decode and no image is produced.
 
 ## Pieces
 
-- `workflows/binary_veritas_api.json` — the self-contained API graph (template).
-- `scripts/binary_veritas_generate.py` — driver: patch seeds, POST to ComfyUI.
-- `launchd/com.binaryveritas.ideogram.plist` — hourly trigger (installed to
-  `~/Library/LaunchAgents/`).
+- `scripts/bv_quotes.py` — curated quote library (edit to add/remove quotes).
+- `workflows/binary_veritas_api.json` — the Ideogram 4 image graph; the driver
+  patches in the assembled JSON caption + a random seed.
+- `scripts/binary_veritas_generate.py` — driver: pick quote → gemma scene →
+  render → block-check / re-roll.
+- `scripts/bv_blockcheck.py` — detects Ideogram safety-refusal cards.
+- `scripts/bv_build_gallery.py` — builds `gallery/index.html`; skips any block card.
+- `launchd/com.binaryveritas.ideogram.plist` — hourly trigger.
+- `launchd/com.binaryveritas.gallery.plist` — rebuilds the gallery on each new image.
 
 ## Outputs & logs
 
-- Images: `output/BinaryVeritas/BV_*.png`
-- The exact gemma-written prompt for each image is embedded in that PNG's
-  metadata (ComfyUI saves the workflow into the PNG) and is also visible in the
-  ComfyUI history. The driver log records the seeds + queue id, not the text.
-- Run log: `logs/binary_veritas.log`
-- launchd stdio: `logs/launchd.out.log`, `logs/launchd.err.log`
+- Posters: `output/BinaryVeritas/BV_*.png`. The quote + scene are embedded in the
+  PNG's prompt metadata (and shown in the gallery).
+- Gallery: `gallery/index.html` (auto-rebuilds; never shows a block card).
+- Run log: `logs/binary_veritas.log` — `OK <file> quote=…`, or `BLOCKED … re-rolling`.
 
 ## Operate
 
@@ -77,10 +79,9 @@ rm ~/Library/LaunchAgents/com.binaryveritas.ideogram.plist
 
 ## Notes
 
-- The Mac must be awake at the top of the hour for a run to fire. If it is
-  asleep, that run is missed (launchd does not stack missed `StartInterval`
-  runs). Use a `pmset` wake schedule if you want guaranteed hourly runs.
+- The Mac must be awake at the top of the hour for a run to fire; missed
+  `StartInterval` runs are not stacked. Use a `pmset` wake schedule if needed.
 - If ComfyUI is not running when a run fires, the driver logs `SKIP:` and exits
-  cleanly; the next hour proceeds normally.
-- To change the brand look, edit the `textgen` node's `prompt` brief in
-  `workflows/binary_veritas_api.json`.
+  cleanly.
+- To add/remove quotes, edit `scripts/bv_quotes.py`. To change the scene style,
+  edit `SCENE_INSTRUCTION` in `scripts/binary_veritas_generate.py`.
