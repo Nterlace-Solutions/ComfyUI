@@ -35,10 +35,15 @@ MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
 SCENE_INSTRUCTION = (
     "You design image scenes for inspirational posters. Given a quote, invent ONE "
     "striking, original scene whose mood and subject suit the quote. Vary the subject "
-    "widely from run to run: nature, landscapes, seascapes, mountains, forests, people, "
+    "widely from run to run: nature, landscapes, seascapes, mountains, forests, "
     "animals, cities, cosmic, gardens, still life, architecture, weather, or the abstract. "
     "Keep a cohesive premium look: cinematic lighting, rich depth, tasteful color, high "
     "quality. Leave clear, calm negative space where large text can sit legibly.\n\n"
+    "IMPORTANT for reliability: do NOT depict close-up or photorealistic people, faces, "
+    "portraits, or human anatomy (no 'brain', 'eye', 'body', 'figure in Rembrandt/portrait "
+    "lighting'). If a person is implied, keep them tiny, distant, and silhouetted within a "
+    "larger landscape. Favor nature, objects, light, architecture, animals, and the cosmos. "
+    "Keep everything wholesome and safe-for-work.\n\n"
     "Output ONLY one minified JSON object - no markdown, no code fences, no commentary - "
     "with exactly these keys:\n"
     '{{"high_level_description": "<one sentence describing the scene>", '
