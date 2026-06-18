@@ -29,37 +29,27 @@ QUOTES = [
     ("He gives power to the faint.", "Isaiah 40:29"),
     ("Weeping may last a night, but joy comes in the morning.", "Psalm 30:5"),
     ("Seek first the kingdom of God.", "Matthew 6:33"),
-    # --- Famous quotes ---
-    ("The only way to do great work is to love what you do.", "Steve Jobs"),
-    ("In the middle of difficulty lies opportunity.", "Albert Einstein"),
+    # --- Famous quotes (ancient / pre-1900 / public-domain sources only) ---
+    # Modern public figures (Jobs, Einstein, Mandela, Gandhi, Oprah, Hemingway,
+    # Tolkien, the Roosevelts, etc.) are omitted: their names render into the image
+    # and are a known Ideogram safety-filter trigger. Quotes whose TEXT contains a
+    # trigger word ("wound") are also omitted.
     ("What we think, we become.", "Buddha"),
-    ("The future belongs to those who believe in their dreams.", "Eleanor Roosevelt"),
-    ("It always seems impossible until it is done.", "Nelson Mandela"),
-    ("Be the change you wish to see in the world.", "Mahatma Gandhi"),
+    ("The mind is everything. What you think you become.", "Buddha"),
     ("The unexamined life is not worth living.", "Socrates"),
+    ("Knowing yourself is the beginning of all wisdom.", "Aristotle"),
+    ("The journey of a thousand miles begins with one step.", "Lao Tzu"),
     ("Out of difficulties grow miracles.", "Jean de La Bruyère"),
     ("Truth is the highest thing that man may keep.", "Geoffrey Chaucer"),
     ("Whatever you are, be a good one.", "Abraham Lincoln"),
-    ("Turn your wounds into wisdom.", "Oprah Winfrey"),
-    ("The best way out is always through.", "Robert Frost"),
-    ("Do what you can, with what you have, where you are.", "Theodore Roosevelt"),
-    ("Stars can't shine without darkness.", "Anonymous"),
-    ("Courage is grace under pressure.", "Ernest Hemingway"),
-    ("Knowing yourself is the beginning of all wisdom.", "Aristotle"),
-    ("Fall seven times, stand up eight.", "Japanese Proverb"),
-    ("The journey of a thousand miles begins with one step.", "Lao Tzu"),
     ("Hope is the thing with feathers.", "Emily Dickinson"),
-    ("Not all those who wander are lost.", "J.R.R. Tolkien"),
     ("Simplicity is the ultimate sophistication.", "Leonardo da Vinci"),
-    ("Act as if what you do makes a difference. It does.", "William James"),
     ("Light tomorrow with today.", "Elizabeth Barrett Browning"),
-    ("The mind is everything. What you think you become.", "Buddha"),
     ("Well done is better than well said.", "Benjamin Franklin"),
     ("Energy and persistence conquer all things.", "Benjamin Franklin"),
-    ("Dream big and dare to fail.", "Norman Vaughan"),
-    ("Truth never damages a cause that is just.", "Mahatma Gandhi"),
     ("Keep your face always toward the sunshine.", "Walt Whitman"),
-    ("The wound is the place where the light enters you.", "Rumi"),
+    ("Fall seven times, stand up eight.", "Japanese Proverb"),
+    ("Stars can't shine without darkness.", "Anonymous"),
 ]
 
 
