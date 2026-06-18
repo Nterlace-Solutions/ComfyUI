@@ -104,9 +104,9 @@ def ensure_logo() -> None:
         generate()
 
 
-def stamp(image_path, width_frac: float = 0.26, bottom_margin_frac: float = 0.03,
-          opacity: float = 1.0) -> bool:
-    """Composite the logo onto image_path (bottom-centre), preserving PNG metadata."""
+def stamp(image_path, width_frac: float = 0.14, margin_frac: float = 0.022,
+          opacity: float = 0.5) -> bool:
+    """Composite the logo as a small bottom-left watermark, preserving PNG metadata."""
     ensure_logo()
     try:
         base = Image.open(image_path)
@@ -124,8 +124,9 @@ def stamp(image_path, width_frac: float = 0.26, bottom_margin_frac: float = 0.03
             a = logo.split()[3].point(lambda v: int(v * opacity))
             logo.putalpha(a)
 
-        x = (base.width - logo.width) // 2
-        y = base.height - logo.height - int(base.height * bottom_margin_frac)
+        margin = int(base.width * margin_frac)
+        x = margin
+        y = base.height - logo.height - margin
         base.alpha_composite(logo, (x, y))
         base.convert("RGB").save(image_path, pnginfo=meta)
         return True
