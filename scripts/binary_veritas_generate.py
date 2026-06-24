@@ -33,13 +33,41 @@ LOGFILE = ROOT / "logs" / "binary_veritas.log"
 GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
 MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
 
+# Rotate the subject so gemma stops converging on "solitary ancient stone monument
+# in golden-hour mist" (that template was over-represented among safety-blocked
+# renders and made the posters repetitive). One is chosen at random each run.
+SUBJECT_POOL = [
+    "a calm ocean or coastline under shifting light",
+    "a still lake or river reflecting the sky",
+    "a field of wildflowers or tall grass in a breeze",
+    "a forest clearing with light filtering through leaves",
+    "rolling hills or meadows under a wide sky",
+    "a desert with dunes and long soft shadows",
+    "snow-covered pines or a quiet winter landscape",
+    "autumn foliage in warm colour",
+    "a dramatic sky: clouds, aurora, or a sunbeam break",
+    "a starry night sky or the cosmos",
+    "gentle rain or morning dew on plants",
+    "a single tree of a specific kind in an open landscape",
+    "a winding trail or open road into the distance",
+    "a lighthouse or small boat by the sea",
+    "a tranquil garden or blossoming branch",
+    "still life: an open book, a candle, a compass, a key, a feather",
+    "a bird or deer or other gentle animal in nature",
+    "abstract flowing light, colour, or geometric forms",
+    "a mountain range or valley at a fresh time of day",
+    "a waterfall or misty gorge",
+]
+
 SCENE_INSTRUCTION = (
     "You design image scenes for inspirational posters. Given a quote, invent ONE "
-    "striking, original scene whose mood and subject suit the quote. Vary the subject "
-    "widely from run to run: nature, landscapes, seascapes, mountains, forests, "
-    "animals, cities, cosmic, gardens, still life, architecture, weather, or the abstract. "
-    "Keep a cohesive premium look: cinematic lighting, rich depth, tasteful color, high "
-    "quality. Leave clear, calm negative space where large text can sit legibly.\n\n"
+    "striking, original scene that suits the quote. Build it around THIS subject: "
+    "{subject}. Make it fresh and specific — do NOT default to a lone ancient stone "
+    "monument, archway, lantern, or a solitary human figure (those are overused).\n"
+    "Vary the LIGHTING too — not always dramatic rim light or chiaroscuro; freely use "
+    "soft daylight, blue hour, bright overcast, clear midday, or colourful skies. Keep a "
+    "cohesive premium look with rich depth and tasteful colour, and leave calm negative "
+    "space where large text can sit legibly.\n\n"
     "IMPORTANT — follow these rules so the image is never refused by the model's safety "
     "filter:\n"
     "- No close-up or photorealistic people, faces, portraits, or human anatomy. No words "
@@ -50,8 +78,7 @@ SCENE_INSTRUCTION = (
     "(e.g. 'broken glass' -> 'glass pattern'; 'light piercing' -> 'light shining through').\n"
     "- Never name a real person, public figure, celebrity, company, brand, or trademark.\n"
     "- Use plain, simple, concrete vocabulary and keep every field short; over-elaborate "
-    "prompts confuse the filter. Favor nature, objects, light, weather, architecture, "
-    "animals, and the cosmos. Keep everything gentle, wholesome, and safe-for-work.\n\n"
+    "prompts confuse the filter. Keep everything gentle, wholesome, and safe-for-work.\n\n"
     "Output ONLY one minified JSON object - no markdown, no code fences, no commentary - "
     "with exactly these keys:\n"
     '{{"high_level_description": "<one sentence describing the scene>", '
@@ -113,9 +140,9 @@ def poll(pid: str, tries: int, interval: int):
     return None
 
 
-def gen_scene(quote: str, source: str, seed: int):
+def gen_scene(quote: str, source: str, seed: int, subject: str):
     """Ask gemma for a JSON scene that suits the quote. Returns dict or None."""
-    instr = SCENE_INSTRUCTION.format(quote=quote, source=source)
+    instr = SCENE_INSTRUCTION.format(quote=quote, source=source, subject=subject)
     g = {
         "clip": {"class_type": "CLIPLoader",
                  "inputs": {"clip_name": GEMMA, "type": "ideogram4", "device": "default"}},
@@ -161,7 +188,7 @@ def build_caption(scene: dict, quote: str, source: str) -> dict:
 
 def render_once(quote, source):
     """Generate one image (scene + quote). Return (filename, blocked_bool) or None."""
-    scene = gen_scene(quote, source, random.randint(0, 2**31 - 1))
+    scene = gen_scene(quote, source, random.randint(0, 2**31 - 1), random.choice(SUBJECT_POOL))
     if scene is None:
         scene = copy.deepcopy(FALLBACK_SCENE)
     caption = build_caption(scene, quote, source)
