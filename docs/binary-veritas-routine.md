@@ -25,19 +25,29 @@ Because it waits for each render and may re-roll, a run can take 20–80 min.
 launchd runs only one instance at a time, so a long run simply skips the next
 hourly fire until it finishes.
 
-## ⚠️ Required: launch the ComfyUI server with the MPS memory cap lifted
+## The ComfyUI server (auto-started)
 
-On this 64 GB Mac, macOS/MPS caps a single process at ~34 GiB by default. The
-two Ideogram 4 fp8 models + text encoders fill that, so generation OOMs unless
-the cap is lifted. **Always start the ComfyUI server like this:**
+A launchd agent — `launchd/com.binaryveritas.comfyui-server.plist`,
+`com.binaryveritas.comfyui-server` — runs the ComfyUI server:
+- **RunAtLoad** starts it at login (survives reboots).
+- **KeepAlive** restarts it if it crashes.
+- Always with `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0`.
+
+That env var is **required**: on this 64 GB Mac, MPS caps a single process at
+~34 GiB by default; the two Ideogram 4 fp8 models + text encoders fill that, so
+generation OOMs at VAE decode without it (~30 GB headroom remains, so it's safe).
 
 ```bash
-cd /Users/nterlace/Apps/ComfyUI
-PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 venv/bin/python main.py
+# Status:        launchctl print gui/$(id -u)/com.binaryveritas.comfyui-server | grep -E "state|pid"
+# Restart now:   launchctl kickstart -k gui/$(id -u)/com.binaryveritas.comfyui-server
+# Stop server:   launchctl bootout gui/$(id -u)/com.binaryveritas.comfyui-server   (KeepAlive means kill alone won't keep it down)
+# Re-install:    cp launchd/com.binaryveritas.comfyui-server.plist ~/Library/LaunchAgents/ && \
+#                launchctl bootout  gui/$(id -u)/com.binaryveritas.comfyui-server 2>/dev/null; \
+#                launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.binaryveritas.comfyui-server.plist
 ```
 
-~30 GB of headroom remains on 64 GB, so lifting the cap is safe. Without it,
-every render fails at VAE decode and no image is produced.
+Manual start (only if the agent is not installed):
+`PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 venv/bin/python main.py`
 
 ## Pieces
 
