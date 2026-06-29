@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.binaryveritas.comfyui-server</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/nterlace/Apps/ComfyUI/venv/bin/python</string>
+        <string>/Users/nterlace/Apps/ComfyUI/main.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/nterlace/Apps/ComfyUI</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PYTORCH_MPS_HIGH_WATERMARK_RATIO</key>
+        <string>0.0</string>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/nterlace</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+    <key>StandardOutPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/comfyui-server.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/comfyui-server.err.log</string>
+</dict>
+</plist>
