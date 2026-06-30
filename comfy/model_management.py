@@ -1447,6 +1447,18 @@ def cast_to_gathered(tensors, r, non_blocking=False, stream=None, r2=None):
 
 
 def cast_to(weight, dtype=None, device=None, non_blocking=False, copy=False, stream=None, r=None):
+    # MPS cannot hold fp8 tensors — dequantize or upcast before any device cast
+    if is_device_mps(device):
+        if isinstance(weight, comfy.quant_ops.QuantizedTensor):
+            weight = weight.dequantize()
+        elif weight.dtype in get_supported_float8_types():
+            # fp8 on any device: move to CPU as uint8 (metadata-only), upcast, then let normal path move to MPS
+            if weight.device.type == "mps":
+                raw_cpu = weight.contiguous().view(torch.uint8).cpu()
+                raw_cpu = raw_cpu.view(weight.dtype)
+                weight = raw_cpu.to(torch.bfloat16)
+            else:
+                weight = weight.to(torch.bfloat16)
     if device is None or weight.device == device:
         if not copy:
             if dtype is None or weight.dtype == dtype:

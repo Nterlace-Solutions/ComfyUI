@@ -357,7 +357,13 @@ def cast_bias_weight(s, input=None, dtype=None, device=None, bias_dtype=None, of
     weight_has_function = len(s.weight_function) > 0
     bias_has_function = len(s.bias_function) > 0
 
-    weight = comfy.model_management.cast_to(s.weight, None, device, non_blocking=non_blocking, copy=weight_has_function, stream=offload_stream, r=weight)
+    # MPS cannot hold fp8 tensors — dequantize on CPU before cast_to moves to device
+    src_weight = s.weight
+    if comfy.model_management.is_device_mps(device) and isinstance(src_weight, QuantizedTensor):
+        src_weight = src_weight.dequantize()
+        weight_has_function = False
+
+    weight = comfy.model_management.cast_to(src_weight, None, device, non_blocking=non_blocking, copy=weight_has_function, stream=offload_stream, r=weight)
 
     if s.bias is not None:
         bias = comfy.model_management.cast_to(s.bias, None, device, non_blocking=non_blocking, copy=bias_has_function, stream=offload_stream, r=bias)
