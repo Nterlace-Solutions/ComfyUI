@@ -134,9 +134,46 @@ def stamp(image_path, width_frac: float = 0.14, margin_frac: float = 0.022,
         return False
 
 
+def stamp_website(image_path, text: str = "Elgrandeartisto.com",
+                  size_frac: float = 0.024, margin_frac: float = 0.028,
+                  opacity: float = 0.62) -> bool:
+    """Composite a small website credit line at the bottom-centre.
+
+    Clean letter-spaced sans with a soft shadow so it reads on any background.
+    Preserves the PNG's embedded metadata (so the gallery still reads the quote).
+    """
+    try:
+        base = Image.open(image_path)
+        meta = PngInfo()
+        for k, v in (getattr(base, "text", {}) or {}).items():
+            if isinstance(v, str):
+                meta.add_text(k, v)
+        base = base.convert("RGBA")
+        W, H = base.width, base.height
+        draw = ImageDraw.Draw(base)
+
+        font = _font(int(W * size_frac))
+        track = max(1, int(W * 0.003))
+        tw = _text_width(draw, text, font, track)
+        x = (W - tw) / 2
+        margin = int(H * margin_frac)
+        y = H - int(W * size_frac) - margin
+
+        fill = (244, 240, 232, int(255 * opacity))
+        shadow = (0, 0, 0, int(150 * opacity))
+        _spaced_text(draw, (x + 1, y + 1), text, font, shadow, track)
+        _spaced_text(draw, (x, y), text, font, fill, track)
+
+        base.convert("RGB").save(image_path, pnginfo=meta)
+        return True
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
     import sys
     generate()
     print(f"wrote {LOGO_PATH}")
     for p in sys.argv[1:]:
-        print(("stamped " if stamp(p) else "FAILED ") + p)
+        ok = stamp(p) and stamp_website(p)
+        print(("stamped " if ok else "FAILED ") + p)

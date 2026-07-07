@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.bv_quotes import pick_random  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402
-from scripts.bv_logo import stamp  # noqa: E402
+from scripts.bv_logo import stamp, stamp_website  # noqa: E402
+from scripts.bv_text import render_quote  # noqa: E402
 
 SERVER = "http://127.0.0.1:8188"
 TEMPLATE = ROOT / "workflows" / "binary_veritas_api.json"
@@ -32,6 +33,10 @@ IMG_DIR = ROOT / "output" / "BinaryVeritas"
 LOGFILE = ROOT / "logs" / "binary_veritas.log"
 GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
 MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
+
+# Typography moods for the PIL quote overlay (see scripts/bv_text.py). One is
+# chosen at random each successful render for hour-to-hour variety.
+MOODS = ["inspirational", "energetic", "calm", "retro"]
 
 # Rotate the subject so gemma stops converging on "solitary ancient stone monument
 # in golden-hour mist" (that template was over-represented among safety-blocked
@@ -66,8 +71,10 @@ SCENE_INSTRUCTION = (
     "monument, archway, lantern, or a solitary human figure (those are overused).\n"
     "Vary the LIGHTING too — not always dramatic rim light or chiaroscuro; freely use "
     "soft daylight, blue hour, bright overcast, clear midday, or colourful skies. Keep a "
-    "cohesive premium look with rich depth and tasteful colour, and leave calm negative "
-    "space where large text can sit legibly.\n\n"
+    "cohesive premium look with rich depth and tasteful colour, and leave calm, uncluttered "
+    "negative space in the UPPER portion of the frame (a quote is overlaid there later).\n\n"
+    "CRITICAL — the scene must contain NO text, words, letters, numbers, signage, captions, "
+    "labels, logos, or typography of any kind. It is a pure wordless image.\n\n"
     "IMPORTANT — follow these rules so the image is never refused by the model's safety "
     "filter:\n"
     "- No close-up or photorealistic people, faces, portraits, or human anatomy. No words "
@@ -172,17 +179,13 @@ def gen_scene(quote: str, source: str, seed: int, subject: str):
     return None
 
 
-def build_caption(scene: dict, quote: str, source: str) -> dict:
+def build_caption(scene: dict) -> dict:
+    """Return a textless caption. The quote/author are composited later with PIL
+    (see scripts/bv_text.py), so the Ideogram scene must carry no text at all."""
     cap = copy.deepcopy(scene)
     comp = cap.setdefault("compositional_deconstruction", {})
     comp.setdefault("background", "")
-    comp["elements"] = [{
-        "type": "text",
-        "text": f"{quote}  —  {source}",
-        "desc": ("large elegant inspirational typography, crisp and perfectly legible, "
-                 "correctly spelled, high contrast against the scene, centered in the "
-                 "calm negative space"),
-    }]
+    comp["elements"] = []
     return cap
 
 
@@ -191,7 +194,7 @@ def render_once(quote, source):
     scene = gen_scene(quote, source, random.randint(0, 2**31 - 1), random.choice(SUBJECT_POOL))
     if scene is None:
         scene = copy.deepcopy(FALLBACK_SCENE)
-    caption = build_caption(scene, quote, source)
+    caption = build_caption(scene)
     graph = copy.deepcopy(json.load(open(TEMPLATE)))
     graph["clip_encode"]["inputs"]["text"] = json.dumps(caption, ensure_ascii=False)
     graph["noise"]["inputs"]["noise_seed"] = random.randint(0, 2**63 - 1)
@@ -226,8 +229,12 @@ def main() -> int:
             return 0  # error already logged; try again next hour
         fn, blocked = result
         if not blocked:
-            stamp(IMG_DIR / fn)  # composite the Binary Veritas logo
-            log(f"OK {fn} quote={quote!r} source={source!r}"
+            path = IMG_DIR / fn
+            mood = random.choice(MOODS)
+            render_quote(path, quote, source, mood=mood)  # quote center-top + author below
+            stamp(path)          # logo bottom-left, semi-transparent
+            stamp_website(path)  # "Elgrandeartisto.com" bottom-center
+            log(f"OK {fn} quote={quote!r} source={source!r} mood={mood}"
                 + (f" (after {attempt} attempts)" if attempt > 1 else ""))
             return 0
         # Ideogram safety-refusal card: discard and re-roll.

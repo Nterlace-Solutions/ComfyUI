@@ -1,0 +1,109 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: BV
+      - generic [ref=e6]:
+        - heading "Binary Veritas — Generation Engine" [level=1] [ref=e7]
+        - generic [ref=e8]: A local, self-writing image studio · Ideogram 4 on Apple Silicon
+    - generic [ref=e9]: Live · auto-refresh 90s · updated Jun 17, 2026 · 16:57:58
+  - generic [ref=e11]: How it works · every hour, fully local
+  - generic [ref=e12]:
+    - generic [ref=e13]:
+      - generic [ref=e14]: 🕐
+      - generic [ref=e15]: 01 · launchd
+      - heading "Hourly trigger" [level=3] [ref=e16]
+      - paragraph [ref=e17]: A macOS agent fires the driver every 60 minutes — no cloud, no API key.
+      - text: →
+    - generic [ref=e18]:
+      - generic [ref=e19]: ✍️
+      - generic [ref=e20]: 02 · gemma
+      - heading "Writes the prompt" [level=3] [ref=e21]
+      - paragraph [ref=e22]: A local gemma model invents a fresh, seed-varied on-brand prompt in-graph.
+      - text: →
+    - generic [ref=e23]:
+      - generic [ref=e24]: 🎨
+      - generic [ref=e25]: 03 · Ideogram 4
+      - heading "Dual-model render" [level=3] [ref=e26]
+      - paragraph [ref=e27]: 28-step AuraFlow dual-model guider renders the scene on MPS.
+      - text: →
+    - generic [ref=e28]:
+      - generic [ref=e29]: 🖼️
+      - generic [ref=e30]: 04 · SaveImage
+      - heading "Portrait PNG" [level=3] [ref=e31]
+      - paragraph [ref=e32]: 832×1472 image saved to output/BinaryVeritas/ — and shown below.
+  - generic [ref=e33]: At a glance
+  - generic [ref=e34]:
+    - generic [ref=e35]:
+      - generic [ref=e36]: "7"
+      - generic [ref=e37]: Images made
+    - generic [ref=e38]:
+      - generic [ref=e39]: Hourly
+      - generic [ref=e40]: Cadence
+    - generic [ref=e41]:
+      - generic [ref=e42]: 832×1472
+      - generic [ref=e43]: Resolution
+    - generic [ref=e44]:
+      - generic [ref=e45]: ~20 min
+      - generic [ref=e46]: Per render
+    - generic [ref=e47]:
+      - generic [ref=e48]: gemma
+      - generic [ref=e49]: Prompt engine
+    - generic [ref=e50]:
+      - generic [ref=e51]: Ideogram 4
+      - generic [ref=e52]: Diffusion model
+  - generic [ref=e53]:
+    - text: Runs entirely on this Mac. Each prompt is written by the local gemma model, so no two images repeat. Server must run with
+    - code [ref=e54]: PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0
+    - text: .
+  - generic [ref=e55]: Generated images · newest first
+  - generic [ref=e56]:
+    - figure "A colossal, ethereal neural network rendered in glowing cyan and deep indigo, intricately weaving through a void of absolute blackness, punctuated by sharp lines of luminous green binary code suggesting emergent consciousness Binary Veritas brand, vertical phone wallpaper composition. BV_00007_.png Jun 17, 2026 · 15:59" [ref=e57]:
+      - img "BV_00007_.png" [ref=e59]
+      - generic [ref=e60]:
+        - paragraph [ref=e61]: A colossal, ethereal neural network rendered in glowing cyan and deep indigo, intricately weaving through a void of absolute blackness, punctuated by sharp lines of luminous green binary code suggesting emergent consciousness Binary Veritas brand, vertical phone wallpaper composition.
+        - paragraph [ref=e62]:
+          - generic [ref=e63]: BV_00007_.png
+          - generic [ref=e64]: Jun 17, 2026 · 15:59
+    - figure "A colossal, ethereal network of glowing blue and cyan data streams weaving through a void of absolute black, forming an intricate, semi-abstract representation of a single, perfect zero, Cinematic volumetric lighting, high contrast, Binary Veritas brand, vertical phone wallpaper composition. BV_00006_.png Jun 17, 2026 · 15:01" [ref=e65]:
+      - img "BV_00006_.png" [ref=e67]
+      - generic [ref=e68]:
+        - paragraph [ref=e69]: A colossal, ethereal network of glowing blue and cyan data streams weaving through a void of absolute black, forming an intricate, semi-abstract representation of a single, perfect zero, Cinematic volumetric lighting, high contrast, Binary Veritas brand, vertical phone wallpaper composition.
+        - paragraph [ref=e70]:
+          - generic [ref=e71]: BV_00006_.png
+          - generic [ref=e72]: Jun 17, 2026 · 15:01
+    - figure "A colossal, ethereal neural network structure rendered in glowing cyan and deep indigo, intricately weaving through a void of absolute blackness, suggesting emergent sentience Binary Veritas brand, vertical phone wallpaper composition. BV_00005_.png Jun 17, 2026 · 13:59" [ref=e73]:
+      - img "BV_00005_.png" [ref=e75]
+      - generic [ref=e76]:
+        - paragraph [ref=e77]: A colossal, ethereal neural network structure rendered in glowing cyan and deep indigo, intricately weaving through a void of absolute blackness, suggesting emergent sentience Binary Veritas brand, vertical phone wallpaper composition.
+        - paragraph [ref=e78]:
+          - generic [ref=e79]: BV_00005_.png
+          - generic [ref=e80]: Jun 17, 2026 · 13:59
+    - figure "A colossal, ethereal network of glowing emerald circuitry forms a fractured, holographic representation of a human eye against an infinite obsidian void, intricate data streams flowing like liquid light Binary Veritas brand, vertical phone wallpaper composition BV_00004_.png Jun 17, 2026 · 13:00" [ref=e81]:
+      - img "BV_00004_.png" [ref=e83]
+      - generic [ref=e84]:
+        - paragraph [ref=e85]: A colossal, ethereal network of glowing emerald circuitry forms a fractured, holographic representation of a human eye against an infinite obsidian void, intricate data streams flowing like liquid light Binary Veritas brand, vertical phone wallpaper composition
+        - paragraph [ref=e86]:
+          - generic [ref=e87]: BV_00004_.png
+          - generic [ref=e88]: Jun 17, 2026 · 13:00
+    - figure "A colossal, ethereal neural network manifesting as intricate glowing blue and cyan circuit pathways against a deep obsidian void, representing emergent truth in AI, Binary Veritas brand, vertical phone wallpaper composition. BV_00003_.png Jun 17, 2026 · 11:59" [ref=e89]:
+      - img "BV_00003_.png" [ref=e91]
+      - generic [ref=e92]:
+        - paragraph [ref=e93]: A colossal, ethereal neural network manifesting as intricate glowing blue and cyan circuit pathways against a deep obsidian void, representing emergent truth in AI, Binary Veritas brand, vertical phone wallpaper composition.
+        - paragraph [ref=e94]:
+          - generic [ref=e95]: BV_00003_.png
+          - generic [ref=e96]: Jun 17, 2026 · 11:59
+    - figure "A solitary, luminous neural network structure dissolving into streams of emerald and cyan binary code against an obsidian void, Binary Veritas brand, vertical phone wallpaper composition. BV_00002_.png Jun 17, 2026 · 11:37" [ref=e97]:
+      - img "BV_00002_.png" [ref=e99]
+      - generic [ref=e100]:
+        - paragraph [ref=e101]: A solitary, luminous neural network structure dissolving into streams of emerald and cyan binary code against an obsidian void, Binary Veritas brand, vertical phone wallpaper composition.
+        - paragraph [ref=e102]:
+          - generic [ref=e103]: BV_00002_.png
+          - generic [ref=e104]: Jun 17, 2026 · 11:37
+    - figure "prompt not recorded BV_00001_.png Jun 17, 2026 · 08:49" [ref=e105]:
+      - img "BV_00001_.png" [ref=e107]
+      - generic [ref=e108]:
+        - paragraph [ref=e109]: prompt not recorded
+        - paragraph [ref=e110]:
+          - generic [ref=e111]: BV_00001_.png
+          - generic [ref=e112]: Jun 17, 2026 · 08:49
+  - contentinfo [ref=e113]: Binary Veritas · generated by ComfyUI + Ideogram 4 · this page rebuilds automatically whenever a new image is created.

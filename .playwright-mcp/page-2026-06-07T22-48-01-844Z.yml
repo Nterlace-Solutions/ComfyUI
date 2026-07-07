@@ -1,0 +1,90 @@
+- main [ref=e9]:
+  - generic [ref=e11]:
+    - text: .. .. ..
+    - generic:
+      - generic [ref=e16]:
+        - group [ref=e20]:
+          - button "Unsaved Workflow (2) • Close" [pressed] [ref=e474] [cursor=pointer]:
+            - generic [ref=e476]:
+              - generic [ref=e477]: Unsaved Workflow (2)
+              - generic [ref=e478]:
+                - generic [ref=e479]: •
+                - button "Close" [ref=e480]:
+                  - generic [ref=e481]: 
+        - button "Create a new blank workflow" [ref=e29] [cursor=pointer]:
+          - generic [ref=e30]: 
+      - generic:
+        - navigation [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]:
+              - img [ref=e38] [cursor=pointer]
+              - button "Assets (a)" [ref=e40] [cursor=pointer]
+              - button "Node Library (n)" [ref=e44] [cursor=pointer]
+              - button "Model Library (m)" [ref=e48] [cursor=pointer]
+              - button "Workflows (w)" [ref=e52] [cursor=pointer]
+              - button "Apps" [ref=e56] [cursor=pointer]
+              - button "Templates" [ref=e60] [cursor=pointer]
+            - generic [ref=e64]:
+              - button "Help Center" [ref=e65] [cursor=pointer]:
+                - generic [ref=e68]: 
+              - button "Toggle Bottom Panel" [ref=e69] [cursor=pointer]
+              - button "Keyboard Shortcuts (Ctrl + Shift + k)" [ref=e73] [cursor=pointer]
+              - button "Settings (Ctrl + ,)" [ref=e77] [cursor=pointer]
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic [ref=e81]:
+                      - button "Enter app mode" [ref=e82] [cursor=pointer]
+                      - button "Workflow actions" [ref=e84] [cursor=pointer]:
+                        - generic [ref=e85]: Graph
+                    - text: 
+                - generic:
+                  - generic [ref=e87]:
+                    - region [ref=e90]:
+                      - generic [ref=e92]:
+                        - generic [ref=e93]: .. .. ..
+                        - generic [ref=e94]:
+                          - generic "Batch Count" [ref=e95]:
+                            - generic [ref=e96]:
+                              - textbox "Batch Count" [ref=e97]: "1"
+                              - generic [ref=e98]:
+                                - button "Increment" [ref=e99] [cursor=pointer]:
+                                  - img
+                                - button "Decrement" [disabled]:
+                                  - img
+                          - button "Run" [ref=e100] [cursor=pointer]: Run
+                          - button "Run" [ref=e102] [cursor=pointer]:
+                            - img
+                        - button "Cancel current run" [disabled]
+                        - button "0 active Expand job queue" [ref=e103] [cursor=pointer]:
+                          - generic [ref=e104]: 0 active
+                          - generic [ref=e105]: Expand job queue
+                    - button "Toggle properties panel" [ref=e107] [cursor=pointer]
+                  - alert [ref=e482]:
+                    - generic [ref=e483]:
+                      - generic [ref=e484]: 1 ERROR
+                      - button "Close" [ref=e485] [cursor=pointer]
+                    - list [ref=e488]:
+                      - listitem [ref=e489]:
+                        - generic [ref=e491]: 1 required model is missing
+                    - generic [ref=e492]:
+                      - button "Dismiss" [ref=e493] [cursor=pointer]
+                      - button "Show missing models" [ref=e494] [cursor=pointer]
+            - generic:
+              - toolbar "Canvas Toolbar" [ref=e109]:
+                - button "Canvas Mode" [ref=e110] [cursor=pointer]
+                - button "Fit View (.)" [ref=e116] [cursor=pointer]
+                - button "Zoom Controls" [ref=e118] [cursor=pointer]:
+                  - generic [ref=e120]: 100%
+                - button "Show Minimap (ALT + SHIFT + M)" [ref=e457] [cursor=pointer]
+                - button "Hide Links" [ref=e125] [cursor=pointer]
+              - text: 
+    - generic:
+      - generic "The text to be encoded." [ref=e495]:
+        - textbox "text" [ref=e496]: text, watermark
+      - generic "The text to be encoded." [ref=e497]:
+        - textbox "text" [ref=e498]: beautiful scenery nature glass bottle landscape, , purple galaxy bottle,
+  - text: 
