@@ -75,3 +75,11 @@ def te(dtype_llama=None, llama_quantization_metadata=None):
                 model_options["quantization_metadata"] = llama_quantization_metadata
             super().__init__(device=device, dtype=dtype, model_options=model_options)
     return Ideogram4TEModel_
+
+
+# Alias for Qwen3-VL-8B detection path (sd.py line 1625 calls te_qwen3vl when
+# te_model == TEModel.QWEN3VL_8B). Same model class — Ideogram4TEModel already
+# uses Qwen3VL8BModel internally.
+te_qwen3vl = te
+
+Ideogram4Qwen3VLTokenizer = Ideogram4Tokenizer
