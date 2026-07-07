@@ -120,6 +120,23 @@ MOOD_FONTS = {
 }
 
 
+# ─── Quote font: always an elegant cursive script ──────────────────────────
+# The quote is ALWAYS set in a fancy cursive script (chosen at random per render
+# for variety), independent of the mood — the mood now only styles the author,
+# scrim, and spacing. Zapfino is deliberately excluded: it overlaps and overflows
+# at quote length. Author attribution keeps the mood's cleaner, readable font.
+QUOTE_SCRIPT_FONTS = [
+    ("/System/Library/Fonts/Supplemental/SnellRoundhand.ttc", "Snell Roundhand"),
+    ("/System/Library/Fonts/Supplemental/Savoye LET.ttc", "Savoye LET"),
+    ("/System/Library/Fonts/Supplemental/Apple Chancery.ttf", "Apple Chancery"),
+    ("/System/Library/Fonts/Supplemental/SignPainter.ttc", "SignPainter"),
+    ("/System/Library/Fonts/Supplemental/Brush Script.ttf", "Brush Script"),
+]
+QUOTE_SIZE_FRAC = 0.055     # scripts read well a touch larger; shrink loop caps overflow
+QUOTE_TRACKING = 1          # minimal — preserve the cursive letter joins
+QUOTE_LINE_SPACING = 1.5    # scripts have tall ascenders/descenders
+
+
 def _load_font(candidates, size):
     """Try each font path; return the first that loads, else PIL default."""
     for path, name in candidates:
@@ -129,6 +146,12 @@ def _load_font(candidates, size):
             except Exception:
                 continue
     return ImageFont.load_default()
+
+
+def _choose_script_path(candidates):
+    """Pick one existing font path at random from candidates (or None)."""
+    existing = [p for p, _ in candidates if Path(p).exists()]
+    return random.choice(existing) if existing else None
 
 
 def _draw_tracked(draw, xy, text, font, fill, tracking):
@@ -191,30 +214,41 @@ def render_quote(image_path, quote, source, mood="inspirational"):
 
         draw = ImageDraw.Draw(base)
 
-        # --- Pick a random font from the mood's pool ---
-        quote_font_size = int(W * cfg["quote_size_frac"])
-        quote_font = _load_font(cfg["quote_fonts"], quote_font_size)
+        # --- Quote: always a random elegant cursive script (see QUOTE_SCRIPT_FONTS) ---
+        quote_path = _choose_script_path(QUOTE_SCRIPT_FONTS)
+
+        def _qfont(sz):
+            if quote_path:
+                try:
+                    return ImageFont.truetype(quote_path, sz)
+                except Exception:
+                    pass
+            return _load_font(cfg["quote_fonts"], sz)  # fall back to the mood font
+
+        quote_font_size = int(W * QUOTE_SIZE_FRAC)
+        quote_font = _qfont(quote_font_size)
 
         margin_x = int(W * 0.10)
         max_text_w = W - 2 * margin_x
-        tracking = cfg["tracking"]
+        quote_tracking = QUOTE_TRACKING
 
-        lines = _wrap_tracked(draw, quote, quote_font, max_text_w, tracking)
+        lines = _wrap_tracked(draw, quote, quote_font, max_text_w, quote_tracking)
 
-        # Reduce font size if quote is too long (too many lines)
+        # Reduce font size if quote is too long (too many lines) — resize same face
         while len(lines) > 4 and quote_font_size > 16:
             quote_font_size -= 2
-            quote_font = _load_font(cfg["quote_fonts"], quote_font_size)
-            lines = _wrap_tracked(draw, quote, quote_font, max_text_w, tracking)
+            quote_font = _qfont(quote_font_size)
+            lines = _wrap_tracked(draw, quote, quote_font, max_text_w, quote_tracking)
 
-        line_h = int(quote_font_size * cfg["line_spacing"])
+        line_h = int(quote_font_size * QUOTE_LINE_SPACING)
         quote_block_h = len(lines) * line_h
 
-        # --- Author text ---
+        # --- Author text (keeps the mood's clean, readable font) ---
+        author_tracking = cfg["tracking"]
         author_font_size = int(W * cfg["author_size_frac"])
         author_font = _load_font(cfg["author_fonts"], author_font_size)
         author_text = f"— {source}"
-        author_w = _tracked_width(draw, author_text, author_font, tracking)
+        author_w = _tracked_width(draw, author_text, author_font, author_tracking)
         author_h = author_font_size
 
         # Total block height: quote + gap + author
@@ -228,21 +262,21 @@ def render_quote(image_path, quote, source, mood="inspirational"):
 
         # --- Draw quote lines with tracking ---
         for i, line in enumerate(lines):
-            lw = _tracked_width(draw, line, quote_font, tracking)
+            lw = _tracked_width(draw, line, quote_font, quote_tracking)
             lx = (W - lw) // 2
             ly = block_y + i * line_h
             # Soft shadow for depth
             _draw_tracked(draw, (lx + 2, ly + 2), line, quote_font,
-                          (0, 0, 0, 170), tracking)
-            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, tracking)
+                          (0, 0, 0, 170), quote_tracking)
+            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, quote_tracking)
 
         # --- Draw author ---
         ax = (W - author_w) // 2
         ay = block_y + quote_block_h + gap
         _draw_tracked(draw, (ax + 1, ay + 1), author_text, author_font,
-                      (0, 0, 0, 150), tracking)
+                      (0, 0, 0, 150), author_tracking)
         _draw_tracked(draw, (ax, ay), author_text, author_font,
-                      cfg["author_color"], tracking)
+                      cfg["author_color"], author_tracking)
 
         base.convert("RGB").save(image_path, pnginfo=meta)
         return True
