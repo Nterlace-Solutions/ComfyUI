@@ -4,7 +4,13 @@
 A vetted mix of Bible verses (with reference) and famous secular quotes (with
 attribution). Kept short so Ideogram 4 renders the text crisply. Edit freely.
 """
+import json
 import random
+from pathlib import Path
+
+# Persisted shuffle-bag so the hourly launchd job (a fresh process each run)
+# cycles through every quote before any repeat.
+_BAG_STATE = Path(__file__).resolve().parent.parent / "logs" / "bv_quote_bag.json"
 
 # Each entry: (quote_text, attribution). Keep quotes short for clean rendering.
 QUOTES = [
@@ -52,17 +58,67 @@ QUOTES = [
     ("Stars can't shine without darkness.", "Anonymous"),
 ]
 
+# Large accurate quote bank (public-domain KJV verses) built by
+# scripts/build_quote_bank.py. Merged with the curated list above and deduped,
+# so the hourly routine can cycle 1000+ quotes without repeats. If the bank file
+# is absent, the routine still works off the curated QUOTES alone.
+_BANK_FILE = Path(__file__).resolve().parent / "bv_quote_bank.json"
+
+
+def _load_all():
+    combined = list(QUOTES)
+    seen = {t.strip().lower() for t, _ in combined}
+    try:
+        for t, r in json.loads(_BANK_FILE.read_text()):
+            key = t.strip().lower()
+            if key not in seen:
+                seen.add(key)
+                combined.append((t, r))
+    except Exception:
+        pass
+    return combined
+
+
+# The full pool every picker draws from (curated + bank).
+ALL_QUOTES = _load_all()
+
 
 def pick(seed: int):
     """Return (text, attribution) deterministically for a given seed."""
-    return QUOTES[seed % len(QUOTES)]
+    return ALL_QUOTES[seed % len(ALL_QUOTES)]
 
 
 def pick_random():
-    return random.choice(QUOTES)
+    return random.choice(ALL_QUOTES)
+
+
+def pick_next():
+    """Return the next quote from a persisted shuffle-bag: every quote is used
+    once before any repeats, and no quote repeats across a refill boundary.
+    Falls back to pick_random on any state error."""
+    try:
+        data = json.loads(_BAG_STATE.read_text())
+    except Exception:
+        data = {}
+    bag = data.get("bag") or []
+    last = data.get("last")
+    # drop any indices that no longer exist (quote list edited)
+    bag = [i for i in bag if isinstance(i, int) and 0 <= i < len(ALL_QUOTES)]
+    if not bag:
+        bag = list(range(len(ALL_QUOTES)))
+        random.shuffle(bag)
+        if last is not None and len(bag) > 1 and bag[0] == last:
+            bag[0], bag[-1] = bag[-1], bag[0]
+    idx = bag.pop(0)
+    try:
+        _BAG_STATE.parent.mkdir(exist_ok=True)
+        _BAG_STATE.write_text(json.dumps({"bag": bag, "last": idx}))
+    except Exception:
+        pass
+    return ALL_QUOTES[idx]
 
 
 if __name__ == "__main__":
-    t, a = pick_random()
+    t, a = pick_next()
     print(f"{t} — {a}")
-    print(f"({len(QUOTES)} quotes available)")
+    print(f"({len(ALL_QUOTES)} quotes available)")

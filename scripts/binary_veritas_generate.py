@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.bv_quotes import pick_random  # noqa: E402
+from scripts.bv_quotes import pick_next  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402
 from scripts.bv_logo import stamp, stamp_website  # noqa: E402
 from scripts.bv_text import render_quote  # noqa: E402
@@ -66,9 +66,11 @@ SUBJECT_POOL = [
 
 SCENE_INSTRUCTION = (
     "You design image scenes for inspirational posters. Given a quote, invent ONE "
-    "striking, original scene that suits the quote. Build it around THIS subject: "
-    "{subject}. Make it fresh and specific — do NOT default to a lone ancient stone "
-    "monument, archway, lantern, or a solitary human figure (those are overused).\n"
+    "striking, original scene whose MOOD AND MEANING clearly match the quote — a "
+    "viewer should feel the scene and the quote belong together (echo the quote's "
+    "metaphor, emotion, or subject). Use THIS subject as a starting point and bend "
+    "it to fit the quote's meaning: {subject}. Make it fresh and specific — do NOT "
+    "default to a lone ancient stone monument, archway, or lantern (those are overused).\n"
     "Vary the LIGHTING too — not always dramatic rim light or chiaroscuro; freely use "
     "soft daylight, blue hour, bright overcast, clear midday, or colourful skies. Keep a "
     "cohesive premium look with rich depth and tasteful colour, and leave calm, uncluttered "
@@ -77,9 +79,12 @@ SCENE_INSTRUCTION = (
     "labels, logos, or typography of any kind. It is a pure wordless image.\n\n"
     "IMPORTANT — follow these rules so the image is never refused by the model's safety "
     "filter:\n"
-    "- No close-up or photorealistic people, faces, portraits, or human anatomy. No words "
-    "like brain, eye, body, flesh, skin, bare, tight, chest. If a person is implied, keep "
-    "them tiny, distant, and silhouetted in a larger landscape.\n"
+    "- Use people SPARINGLY. Most scenes should be pure landscape or nature with no "
+    "figure at all. Include a person ONLY when it genuinely fits the quote's meaning — "
+    "and then keep them rare, tiny, distant, and silhouetted within a larger landscape, "
+    "never a close-up (a large or arbitrary figure creates a literal story that clashes "
+    "with the quote). No faces, portraits, or photorealistic human anatomy, and no words "
+    "like brain, eye, body, flesh, skin, bare, tight, chest.\n"
     "- No violent or destructive metaphors. Avoid explode, shatter, smash, burst, pierce, "
     "slash, bleed, blood, die, wound, strike, crack, broken, sever — use calm synonyms "
     "(e.g. 'broken glass' -> 'glass pattern'; 'light piercing' -> 'light shining through').\n"
@@ -222,7 +227,7 @@ def main() -> int:
         log("SKIP: ComfyUI server not reachable at 127.0.0.1:8188")
         return 0
 
-    quote, source = pick_random()
+    quote, source = pick_next()
     for attempt in range(1, MAX_ATTEMPTS + 1):
         result = render_once(quote, source)
         if result is None:

@@ -1,0 +1,1 @@
+{"nodes": [{"id": "comfy_extras_nodes_latent_latentbatch", "label": "LatentBatch", "file_type": "code", "source_file": "comfy_extras/nodes_latent.py", "source_location": null, "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

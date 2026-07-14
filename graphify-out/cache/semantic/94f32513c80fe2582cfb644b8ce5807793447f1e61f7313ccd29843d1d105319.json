@@ -1,0 +1,1 @@
+{"nodes": [{"id": "comfyui_kjnodes_requirements_deps", "label": "KJNodes Python dependency manifest", "file_type": "code", "source_file": "custom_nodes/ComfyUI-KJNodes/requirements.txt", "source_location": "L1-5", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

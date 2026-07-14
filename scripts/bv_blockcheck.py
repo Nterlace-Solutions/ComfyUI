@@ -11,6 +11,7 @@ filter". This detects that card via two independent signals:
 
 Used by the driver (to discard + re-roll) and the gallery (to never display one).
 """
+import shutil
 import statistics
 import subprocess
 from pathlib import Path
@@ -18,6 +19,17 @@ from pathlib import Path
 from PIL import Image
 
 BLOCK_WORDS = ("blocked", "safety filter", "safety", "satary", "sotaty", "safaty")
+
+
+def _tesseract_bin() -> str | None:
+    """Locate tesseract even under a restricted PATH (launchd / isolated venv)."""
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    for cand in ("/opt/homebrew/bin/tesseract", "/usr/local/bin/tesseract"):
+        if Path(cand).exists():
+            return cand
+    return None
 
 
 def _grey_card(path: Path) -> bool:
@@ -32,9 +44,12 @@ def _grey_card(path: Path) -> bool:
 
 
 def _ocr_hit(path: Path) -> bool:
+    tess = _tesseract_bin()
+    if not tess:
+        return False
     try:
         out = subprocess.run(
-            ["tesseract", str(path), "stdout", "--psm", "6"],
+            [tess, str(path), "stdout", "--psm", "6"],
             capture_output=True, encoding="utf-8", errors="ignore", timeout=30,
         ).stdout.lower()
     except Exception:

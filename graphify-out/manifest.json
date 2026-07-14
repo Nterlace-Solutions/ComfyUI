@@ -1,0 +1,2052 @@
+{
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/__init__.py": {
+    "mtime": 1781295104.8857691,
+    "ast_hash": "b3be72fb422f280d9ffe7e2b13df37ab",
+    "semantic_hash": "b3be72fb422f280d9ffe7e2b13df37ab"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/custom_dimensions_example.json": {
+    "mtime": 1781295104.8858519,
+    "ast_hash": "baddc157aed521e01820a7999ef96f0b",
+    "semantic_hash": "baddc157aed521e01820a7999ef96f0b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/example_workflows/leapfusion_hunyuuanvideo_i2v_native_testing.json": {
+    "mtime": 1781295104.8872774,
+    "ast_hash": "772a037c25b28406a8e835fe06004723",
+    "semantic_hash": "772a037c25b28406a8e835fe06004723"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/kjweb_async/marked.min.js": {
+    "mtime": 1781295104.889221,
+    "ast_hash": "db23c431a8292cfbbe59c90b1f218ad8",
+    "semantic_hash": "db23c431a8292cfbbe59c90b1f218ad8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/kjweb_async/purify.min.js": {
+    "mtime": 1781295104.889319,
+    "ast_hash": "8b1a6de92265c060d89c88d184554ed2",
+    "semantic_hash": "8b1a6de92265c060d89c88d184554ed2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/audioscheduler_nodes.py": {
+    "mtime": 1781295104.8894937,
+    "ast_hash": "5c4afef17b58567a8f28bb70afba2174",
+    "semantic_hash": "5c4afef17b58567a8f28bb70afba2174"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/batchcrop_nodes.py": {
+    "mtime": 1781295104.8895774,
+    "ast_hash": "ef8602c0de768cd736e10702ff99b0c8",
+    "semantic_hash": "ef8602c0de768cd736e10702ff99b0c8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/curve_nodes.py": {
+    "mtime": 1781295104.8897195,
+    "ast_hash": "8520d606e8dacecaf30f6cf32277563d",
+    "semantic_hash": "8520d606e8dacecaf30f6cf32277563d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/hdr_preview_node.py": {
+    "mtime": 1781295104.88981,
+    "ast_hash": "713cd813fdd9a45d3738c57f8b12b493",
+    "semantic_hash": "713cd813fdd9a45d3738c57f8b12b493"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/ideogram4_nodes.py": {
+    "mtime": 1781295104.889895,
+    "ast_hash": "b6d931005d069a50508993fba7694042",
+    "semantic_hash": "b6d931005d069a50508993fba7694042"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/image_nodes.py": {
+    "mtime": 1781295104.8903837,
+    "ast_hash": "09d7604ce0ae99703902fe0b8bbe6a95",
+    "semantic_hash": "09d7604ce0ae99703902fe0b8bbe6a95"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/image_transform_node.py": {
+    "mtime": 1781295104.8905554,
+    "ast_hash": "3ccb564b9f8459cb689d631a9f4868e7",
+    "semantic_hash": "3ccb564b9f8459cb689d631a9f4868e7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/lora_nodes.py": {
+    "mtime": 1781295104.8906848,
+    "ast_hash": "5468c0a8f376e34baec32c4fe3f6ca75",
+    "semantic_hash": "5468c0a8f376e34baec32c4fe3f6ca75"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/ltxv_nodes.py": {
+    "mtime": 1781295104.8909419,
+    "ast_hash": "bebd740d61f03dae778a825cd2ce4996",
+    "semantic_hash": "bebd740d61f03dae778a825cd2ce4996"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/mask_nodes.py": {
+    "mtime": 1781295104.8911703,
+    "ast_hash": "bb01af1d92bb34e619c99ac631d4c5ee",
+    "semantic_hash": "bb01af1d92bb34e619c99ac631d4c5ee"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/model_optimization_nodes.py": {
+    "mtime": 1781295104.8915348,
+    "ast_hash": "38e4b94fe3178ea635ce3a93a7f638c2",
+    "semantic_hash": "38e4b94fe3178ea635ce3a93a7f638c2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/nodes.py": {
+    "mtime": 1781295104.8917568,
+    "ast_hash": "6eff8125ad0b3e84f72288df58507126",
+    "semantic_hash": "6eff8125ad0b3e84f72288df58507126"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/preview_override_node.py": {
+    "mtime": 1781295104.8918996,
+    "ast_hash": "66a8ab6267b901202241d6ab745f051e",
+    "semantic_hash": "66a8ab6267b901202241d6ab745f051e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/sharpen_nodes.py": {
+    "mtime": 1781295104.8920805,
+    "ast_hash": "0d6b5e1d3805fad04b4e2ff72f7f2a2e",
+    "semantic_hash": "0d6b5e1d3805fad04b4e2ff72f7f2a2e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/nodes/triton_vae.py": {
+    "mtime": 1781295104.8921876,
+    "ast_hash": "56ac3f03195aca17b66bf8539f3b10a7",
+    "semantic_hash": "56ac3f03195aca17b66bf8539f3b10a7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/utility/fluid.py": {
+    "mtime": 1781295104.892503,
+    "ast_hash": "b274d0c45141ffb36a0b240d42232546",
+    "semantic_hash": "b274d0c45141ffb36a0b240d42232546"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/utility/magictex.py": {
+    "mtime": 1781295104.8925745,
+    "ast_hash": "86a43de90479f71fc7854cdacf495a9c",
+    "semantic_hash": "86a43de90479f71fc7854cdacf495a9c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/utility/numerical.py": {
+    "mtime": 1781295104.8926384,
+    "ast_hash": "e7008d37f634f813abf9d6bd1220fe93",
+    "semantic_hash": "e7008d37f634f813abf9d6bd1220fe93"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/utility/utility.py": {
+    "mtime": 1781295104.8927162,
+    "ast_hash": "6f7e78d16f9ea24db3417bda385dbb19",
+    "semantic_hash": "6f7e78d16f9ea24db3417bda385dbb19"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/appearance.js": {
+    "mtime": 1781295104.8928833,
+    "ast_hash": "18def62cc83431d57cad499eaa0b7c13",
+    "semantic_hash": "18def62cc83431d57cad499eaa0b7c13"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/canvas_background.js": {
+    "mtime": 1781295104.8930507,
+    "ast_hash": "de2c6725c6a0feb70b435abb5053ea46",
+    "semantic_hash": "de2c6725c6a0feb70b435abb5053ea46"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/contextmenu.js": {
+    "mtime": 1781295104.8931696,
+    "ast_hash": "73a6c493ce95ac545a7d87fec2be8d12",
+    "semantic_hash": "73a6c493ce95ac545a7d87fec2be8d12"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/editors/editor_base.js": {
+    "mtime": 1781295104.893341,
+    "ast_hash": "81be8ddeb8cd385e96b247f291fa1074",
+    "semantic_hash": "81be8ddeb8cd385e96b247f291fa1074"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/editors/interpolation.js": {
+    "mtime": 1781295104.8935156,
+    "ast_hash": "48881b4407561e6e21b840446df6f325",
+    "semantic_hash": "48881b4407561e6e21b840446df6f325"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/editors/point_editor_canvas.js": {
+    "mtime": 1781295104.8936782,
+    "ast_hash": "e1eeb9c881879b8dbcb446b785cb9936",
+    "semantic_hash": "e1eeb9c881879b8dbcb446b785cb9936"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/editors/spline_editor_canvas.js": {
+    "mtime": 1781295104.8937838,
+    "ast_hash": "0c11915453236e6dbe0702f3d8a29522",
+    "semantic_hash": "0c11915453236e6dbe0702f3d8a29522"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/fast_preview.js": {
+    "mtime": 1781295104.89386,
+    "ast_hash": "ce852aa566b6e282de6ce3f9501de5c3",
+    "semantic_hash": "ce852aa566b6e282de6ce3f9501de5c3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/fast_preview_batch.js": {
+    "mtime": 1781295104.8939738,
+    "ast_hash": "b4010514c8d05910b214b74495835f92",
+    "semantic_hash": "b4010514c8d05910b214b74495835f92"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/fillconnect.js": {
+    "mtime": 1781295104.8940833,
+    "ast_hash": "e17f6b4e2dae798814628cdd87ce645b",
+    "semantic_hash": "e17f6b4e2dae798814628cdd87ce645b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/fix_node.js": {
+    "mtime": 1781295104.894175,
+    "ast_hash": "46c468d08d89c4f89436037f4b072360",
+    "semantic_hash": "46c468d08d89c4f89436037f4b072360"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/hdr_preview.js": {
+    "mtime": 1781295104.8942976,
+    "ast_hash": "4c4d5ce4fdb322251e9a1aed507b55c7",
+    "semantic_hash": "4c4d5ce4fdb322251e9a1aed507b55c7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/help_popup.js": {
+    "mtime": 1781295104.894591,
+    "ast_hash": "6257e1eb7179a16a1d4a6bde705ed88c",
+    "semantic_hash": "6257e1eb7179a16a1d4a6bde705ed88c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/ideogram4_prompt_builder.js": {
+    "mtime": 1781295104.8949623,
+    "ast_hash": "cb2aa3fb6d5a8ab0b66443cfb13602a2",
+    "semantic_hash": "cb2aa3fb6d5a8ab0b66443cfb13602a2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/image_transform.js": {
+    "mtime": 1781295104.8952267,
+    "ast_hash": "e80571a489b3ea3d91623121786effc1",
+    "semantic_hash": "e80571a489b3ea3d91623121786effc1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/jsnodes.js": {
+    "mtime": 1781295104.8954284,
+    "ast_hash": "579af8f11ea11d28c50f4ef0bd045a08",
+    "semantic_hash": "579af8f11ea11d28c50f4ef0bd045a08"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/node_insert.js": {
+    "mtime": 1781295104.895621,
+    "ast_hash": "db5c5d1101bb19c06d24ea6ee6442ae2",
+    "semantic_hash": "db5c5d1101bb19c06d24ea6ee6442ae2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/nodeswap.js": {
+    "mtime": 1781295104.895803,
+    "ast_hash": "a3157a156977f6588d0e884398ce4ab4",
+    "semantic_hash": "a3157a156977f6588d0e884398ce4ab4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/performance.js": {
+    "mtime": 1781295104.8959897,
+    "ast_hash": "cf17a7c66e07c0e9eaf659fc733a27c2",
+    "semantic_hash": "cf17a7c66e07c0e9eaf659fc733a27c2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/play_sound.js": {
+    "mtime": 1781295104.8960915,
+    "ast_hash": "bcfeff8bb699c5a2da0a0dadd4ae93c2",
+    "semantic_hash": "bcfeff8bb699c5a2da0a0dadd4ae93c2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/preview_override/preview_override.js": {
+    "mtime": 1781295104.8963811,
+    "ast_hash": "870cc84cd357f4cb37bc11e91da53a14",
+    "semantic_hash": "870cc84cd357f4cb37bc11e91da53a14"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/screencap_stream.js": {
+    "mtime": 1781295104.8965075,
+    "ast_hash": "273bbb70cb2601dd0d3c8adff98f51f7",
+    "semantic_hash": "273bbb70cb2601dd0d3c8adff98f51f7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/setgetnodes.js": {
+    "mtime": 1781295104.89671,
+    "ast_hash": "69cf46cd0d204d028a0f7ecb1ff1219b",
+    "semantic_hash": "69cf46cd0d204d028a0f7ecb1ff1219b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/shake_to_disconnect.js": {
+    "mtime": 1781295104.8968704,
+    "ast_hash": "a207d0b4b5cfd3669262a58dd1e97043",
+    "semantic_hash": "a207d0b4b5cfd3669262a58dd1e97043"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/web/js/utility.js": {
+    "mtime": 1781295104.8970602,
+    "ast_hash": "2b6ba715a6e023c3f5305c7ecb8a7951",
+    "semantic_hash": "2b6ba715a6e023c3f5305c7ecb8a7951"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/__init__.py": {
+    "mtime": 1781295103.7714655,
+    "ast_hash": "27ee42be6249b0ff726151c23c00ff4c",
+    "semantic_hash": "27ee42be6249b0ff726151c23c00ff4c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/alter-list.json": {
+    "mtime": 1781295103.771615,
+    "ast_hash": "8cd5f94a518a64358b71dac7d7da7973",
+    "semantic_hash": "8cd5f94a518a64358b71dac7d7da7973"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/check.sh": {
+    "mtime": 1781295103.771776,
+    "ast_hash": "e2518144158cc28a1899060d0c61975b",
+    "semantic_hash": "e2518144158cc28a1899060d0c61975b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/cm-cli.py": {
+    "mtime": 1781295103.7718642,
+    "ast_hash": "daf70c283bfdb36cc332be56339e2ca3",
+    "semantic_hash": "daf70c283bfdb36cc332be56339e2ca3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/cm-cli.sh": {
+    "mtime": 1781295103.7719412,
+    "ast_hash": "054e7d1965578ed30da483038dad5589",
+    "semantic_hash": "054e7d1965578ed30da483038dad5589"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/custom-node-list.json": {
+    "mtime": 1781295103.7749119,
+    "ast_hash": "dec8ce4d05f98d7c1162f47202c33283",
+    "semantic_hash": "dec8ce4d05f98d7c1162f47202c33283"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/extension-node-map.json": {
+    "mtime": 1781295103.7780666,
+    "ast_hash": "5a9b1f50b5119a4a79ae49df94387630",
+    "semantic_hash": "5a9b1f50b5119a4a79ae49df94387630"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/extras.json": {
+    "mtime": 1781295103.778203,
+    "ast_hash": "02efd1525a16816459b63117070e75fd",
+    "semantic_hash": "02efd1525a16816459b63117070e75fd"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/git_helper.py": {
+    "mtime": 1781295103.7782872,
+    "ast_hash": "c335392b915269b814efe7ba196c59e0",
+    "semantic_hash": "c335392b915269b814efe7ba196c59e0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/github-stats.json": {
+    "mtime": 1781295103.7791247,
+    "ast_hash": "a1d21db46de779dca1d7d6c8e9de129c",
+    "semantic_hash": "a1d21db46de779dca1d7d6c8e9de129c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/cm_global.py": {
+    "mtime": 1781295103.7793083,
+    "ast_hash": "e4e64bf7b3cd2cbf137534976ef85ba0",
+    "semantic_hash": "e4e64bf7b3cd2cbf137534976ef85ba0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/cnr_utils.py": {
+    "mtime": 1781295103.779396,
+    "ast_hash": "d2c0c8f5d1eecdfb1c758076d7715bcf",
+    "semantic_hash": "d2c0c8f5d1eecdfb1c758076d7715bcf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/git_utils.py": {
+    "mtime": 1781295103.779457,
+    "ast_hash": "4e3cf158ebfe7d9ca5e0f7704086e16f",
+    "semantic_hash": "4e3cf158ebfe7d9ca5e0f7704086e16f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/manager_core.py": {
+    "mtime": 1781295103.7796261,
+    "ast_hash": "56b89b79cd0c38524a48935266d4899a",
+    "semantic_hash": "56b89b79cd0c38524a48935266d4899a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/manager_downloader.py": {
+    "mtime": 1781295103.7797241,
+    "ast_hash": "1368345735c08e115b32138070d8e61a",
+    "semantic_hash": "1368345735c08e115b32138070d8e61a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/manager_migration.py": {
+    "mtime": 1781295103.7798474,
+    "ast_hash": "a147cae33e00669fdfc2d7b82facf01a",
+    "semantic_hash": "a147cae33e00669fdfc2d7b82facf01a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/manager_server.py": {
+    "mtime": 1781295103.779971,
+    "ast_hash": "3f8fe4c8833b49b0c34c1591d3ee0ad8",
+    "semantic_hash": "3f8fe4c8833b49b0c34c1591d3ee0ad8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/manager_util.py": {
+    "mtime": 1781295103.780062,
+    "ast_hash": "51c5e500a83848d00075f73c9c94b387",
+    "semantic_hash": "51c5e500a83848d00075f73c9c94b387"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/node_package.py": {
+    "mtime": 1781295103.7801342,
+    "ast_hash": "f185d71c369cd94c4310b6066dd33490",
+    "semantic_hash": "f185d71c369cd94c4310b6066dd33490"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/security_check.py": {
+    "mtime": 1781295103.7805395,
+    "ast_hash": "ed52636ed17e300a684a9d19cb51fe7e",
+    "semantic_hash": "ed52636ed17e300a684a9d19cb51fe7e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/share_3rdparty.py": {
+    "mtime": 1781295103.780678,
+    "ast_hash": "e6487675963ec5be836c843801fcc939",
+    "semantic_hash": "e6487675963ec5be836c843801fcc939"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/cm-api.js": {
+    "mtime": 1781295103.780895,
+    "ast_hash": "dc8f6a2db14fa0198b2c5f33795d023e",
+    "semantic_hash": "dc8f6a2db14fa0198b2c5f33795d023e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-gui-builder.js": {
+    "mtime": 1781295103.7809741,
+    "ast_hash": "f49d865dbfd0b10a398b5ca296714037",
+    "semantic_hash": "f49d865dbfd0b10a398b5ca296714037"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-manager.js": {
+    "mtime": 1781295103.7810788,
+    "ast_hash": "38dfbd53f0322f031a4acd47d451c8af",
+    "semantic_hash": "38dfbd53f0322f031a4acd47d451c8af"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-share-common.js": {
+    "mtime": 1781295103.7812057,
+    "ast_hash": "8262b263ad03b7890c3c97c06e4cbacc",
+    "semantic_hash": "8262b263ad03b7890c3c97c06e4cbacc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-share-copus.js": {
+    "mtime": 1781295103.7813544,
+    "ast_hash": "bf73abb1cfe7a56facff9af80b92720c",
+    "semantic_hash": "bf73abb1cfe7a56facff9af80b92720c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-share-openart.js": {
+    "mtime": 1781295103.7815034,
+    "ast_hash": "9e3a85b14fb2cd44ae837910c1577de5",
+    "semantic_hash": "9e3a85b14fb2cd44ae837910c1577de5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/comfyui-share-youml.js": {
+    "mtime": 1781295103.781683,
+    "ast_hash": "00fe07811a989ab85e71a2b9bdf572ee",
+    "semantic_hash": "00fe07811a989ab85e71a2b9bdf572ee"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/common.js": {
+    "mtime": 1781295103.7817729,
+    "ast_hash": "13f14496f1aa8874dcb114694a6fc00d",
+    "semantic_hash": "13f14496f1aa8874dcb114694a6fc00d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/components-manager.js": {
+    "mtime": 1781295103.7818732,
+    "ast_hash": "706f4b085d6c76e6bfed3c4987f85972",
+    "semantic_hash": "706f4b085d6c76e6bfed3c4987f85972"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/custom-nodes-manager.js": {
+    "mtime": 1781295103.7822204,
+    "ast_hash": "b4c1496919a9330b1c91306a1629996e",
+    "semantic_hash": "b4c1496919a9330b1c91306a1629996e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/model-manager.js": {
+    "mtime": 1781295103.7825155,
+    "ast_hash": "6f0bfe44e544e281492acef56bbc3d62",
+    "semantic_hash": "6f0bfe44e544e281492acef56bbc3d62"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/node_fixer.js": {
+    "mtime": 1781295103.7825942,
+    "ast_hash": "0de047ac353aeca407774a0549074724",
+    "semantic_hash": "0de047ac353aeca407774a0549074724"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/popover-helper.js": {
+    "mtime": 1781295103.7826707,
+    "ast_hash": "ad51fe99ebe4dd457c10a95c0d62f5de",
+    "semantic_hash": "ad51fe99ebe4dd457c10a95c0d62f5de"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/snapshot.js": {
+    "mtime": 1781295103.7828686,
+    "ast_hash": "70f9cdb9803cf131b38c809023e13105",
+    "semantic_hash": "70f9cdb9803cf131b38c809023e13105"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/turbogrid.esm.js": {
+    "mtime": 1781295103.7830963,
+    "ast_hash": "71f06478928cd48a01b7ad2b80652da6",
+    "semantic_hash": "71f06478928cd48a01b7ad2b80652da6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/workflow-metadata.js": {
+    "mtime": 1781295103.7831788,
+    "ast_hash": "68372619bb45a2e2bf65a2af6e53e8ec",
+    "semantic_hash": "68372619bb45a2e2bf65a2af6e53e8ec"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/json-checker.py": {
+    "mtime": 1781295103.7832954,
+    "ast_hash": "22373096e3d1972384730cc47926e92e",
+    "semantic_hash": "22373096e3d1972384730cc47926e92e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/model-list.json": {
+    "mtime": 1781295103.7836761,
+    "ast_hash": "fa86176c58c7110afc545c5c3aa9d9fb",
+    "semantic_hash": "fa86176c58c7110afc545c5c3aa9d9fb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/dev/custom-node-list.json": {
+    "mtime": 1781295103.786013,
+    "ast_hash": "edb16e2fe9bb84ec4e11ca24e2c595a2",
+    "semantic_hash": "edb16e2fe9bb84ec4e11ca24e2c595a2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/dev/extension-node-map.json": {
+    "mtime": 1781295103.7886012,
+    "ast_hash": "9797a1bda77fca396458388e7186f3b6",
+    "semantic_hash": "9797a1bda77fca396458388e7186f3b6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/dev/github-stats.json": {
+    "mtime": 1781295103.7895625,
+    "ast_hash": "d23239ac2e323e9f5cbcd493e48d1c34",
+    "semantic_hash": "d23239ac2e323e9f5cbcd493e48d1c34"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/dev/model-list.json": {
+    "mtime": 1781295103.7896404,
+    "ast_hash": "e2482fb623f8a155eca115d66a85d136",
+    "semantic_hash": "e2482fb623f8a155eca115d66a85d136"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/dev/scan.sh": {
+    "mtime": 1781295103.7896984,
+    "ast_hash": "bc2d064ecb2e13dc4d351c2149cc389f",
+    "semantic_hash": "bc2d064ecb2e13dc4d351c2149cc389f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/forked/custom-node-list.json": {
+    "mtime": 1781295103.7902925,
+    "ast_hash": "6acc53cdcc3a03bac1f4dc2aec89a563",
+    "semantic_hash": "6acc53cdcc3a03bac1f4dc2aec89a563"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/forked/extension-node-map.json": {
+    "mtime": 1781295103.7904108,
+    "ast_hash": "99914b932bd37a50b983c5e7c90ae93b",
+    "semantic_hash": "99914b932bd37a50b983c5e7c90ae93b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/forked/model-list.json": {
+    "mtime": 1781295103.790486,
+    "ast_hash": "e2482fb623f8a155eca115d66a85d136",
+    "semantic_hash": "e2482fb623f8a155eca115d66a85d136"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/forked/scan.sh": {
+    "mtime": 1781295103.790555,
+    "ast_hash": "52083bd029b54d83a454c45d9cd1c596",
+    "semantic_hash": "52083bd029b54d83a454c45d9cd1c596"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/legacy/alter-list.json": {
+    "mtime": 1781295103.7906551,
+    "ast_hash": "99914b932bd37a50b983c5e7c90ae93b",
+    "semantic_hash": "99914b932bd37a50b983c5e7c90ae93b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/legacy/custom-node-list.json": {
+    "mtime": 1781295103.79084,
+    "ast_hash": "f4012d40740820eca7274bef2ba5afca",
+    "semantic_hash": "f4012d40740820eca7274bef2ba5afca"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/legacy/extension-node-map.json": {
+    "mtime": 1781295103.790914,
+    "ast_hash": "99914b932bd37a50b983c5e7c90ae93b",
+    "semantic_hash": "99914b932bd37a50b983c5e7c90ae93b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/legacy/model-list.json": {
+    "mtime": 1781295103.790999,
+    "ast_hash": "f694e0818310bc6a084f99f18255e941",
+    "semantic_hash": "f694e0818310bc6a084f99f18255e941"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/new/alter-list.json": {
+    "mtime": 1781295103.7910814,
+    "ast_hash": "8f968fac0079e8cdd0eb422ffbd79467",
+    "semantic_hash": "8f968fac0079e8cdd0eb422ffbd79467"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/new/custom-node-list.json": {
+    "mtime": 1781295103.7919512,
+    "ast_hash": "5f0187da9d6259d232dea3391195c086",
+    "semantic_hash": "5f0187da9d6259d232dea3391195c086"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/new/extension-node-map.json": {
+    "mtime": 1781295103.7929058,
+    "ast_hash": "5a9b1f50b5119a4a79ae49df94387630",
+    "semantic_hash": "5a9b1f50b5119a4a79ae49df94387630"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/new/model-list.json": {
+    "mtime": 1781295103.7930336,
+    "ast_hash": "e8c8aa617b447b384298b75b41c9cfab",
+    "semantic_hash": "e8c8aa617b447b384298b75b41c9cfab"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/tutorial/custom-node-list.json": {
+    "mtime": 1781295103.7931828,
+    "ast_hash": "169f964a640f5e28e41da76bd52acc7c",
+    "semantic_hash": "169f964a640f5e28e41da76bd52acc7c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/tutorial/extension-node-map.json": {
+    "mtime": 1781295103.7946486,
+    "ast_hash": "2cdf7bd39c141679ba7dff4004ee9d63",
+    "semantic_hash": "2cdf7bd39c141679ba7dff4004ee9d63"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/tutorial/model-list.json": {
+    "mtime": 1781295103.7947257,
+    "ast_hash": "e2482fb623f8a155eca115d66a85d136",
+    "semantic_hash": "e2482fb623f8a155eca115d66a85d136"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/tutorial/scan.sh": {
+    "mtime": 1781295103.7947862,
+    "ast_hash": "86d6815764bbf097b635b2b9f554a3f1",
+    "semantic_hash": "86d6815764bbf097b635b2b9f554a3f1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/prestartup_script.py": {
+    "mtime": 1781295103.79531,
+    "ast_hash": "7e52b646df3b9f39538685c8dac314f5",
+    "semantic_hash": "7e52b646df3b9f39538685c8dac314f5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/scan.sh": {
+    "mtime": 1781295103.7955825,
+    "ast_hash": "893e87b2a1c5332de9536cf80e46cced",
+    "semantic_hash": "893e87b2a1c5332de9536cf80e46cced"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/scanner.py": {
+    "mtime": 1781295103.79569,
+    "ast_hash": "28f299223bdb2076f4eefdcf2084febf",
+    "semantic_hash": "28f299223bdb2076f4eefdcf2084febf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/scripts/colab-dependencies.py": {
+    "mtime": 1781295103.7958086,
+    "ast_hash": "75c77629c6ba5c43f293905603731e70",
+    "semantic_hash": "75c77629c6ba5c43f293905603731e70"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/scripts/install-comfyui-venv-linux.sh": {
+    "mtime": 1781295103.795863,
+    "ast_hash": "edd3779a750d1a52ca816804ec288f0f",
+    "semantic_hash": "edd3779a750d1a52ca816804ec288f0f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/tests/test_csrf_content_type_helper.py": {
+    "mtime": 1781295103.7962277,
+    "ast_hash": "00d4baa2f10a7d66c95335c629db07d3",
+    "semantic_hash": "00d4baa2f10a7d66c95335c629db07d3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/__init__.py": {
+    "mtime": 1781295105.3014846,
+    "ast_hash": "6c8df1566ee62b8ffe4501c2b6cc7d44",
+    "semantic_hash": "6c8df1566ee62b8ffe4501c2b6cc7d44"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/carve.py": {
+    "mtime": 1781295105.3017223,
+    "ast_hash": "92e274f486b7fb960a4e586a536ca781",
+    "semantic_hash": "92e274f486b7fb960a4e586a536ca781"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/conditioning.py": {
+    "mtime": 1781295105.3019245,
+    "ast_hash": "f1e7c78c9acb7288660f856f5d130cef",
+    "semantic_hash": "f1e7c78c9acb7288660f856f5d130cef"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/histogram_matching.py": {
+    "mtime": 1781295105.3023515,
+    "ast_hash": "153d7fd59b6cf7a218eea2c31cfb5ef0",
+    "semantic_hash": "153d7fd59b6cf7a218eea2c31cfb5ef0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/image.py": {
+    "mtime": 1781295105.3025823,
+    "ast_hash": "c9cee214f64efb5febaf2063a6e6595e",
+    "semantic_hash": "c9cee214f64efb5febaf2063a6e6595e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/js/DisplayAny.js": {
+    "mtime": 1781295105.302738,
+    "ast_hash": "94ab6a7a4dd4b93a3290dd2397ec9975",
+    "semantic_hash": "94ab6a7a4dd4b93a3290dd2397ec9975"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/js/FluxAttentionSeeker.js": {
+    "mtime": 1781295105.30286,
+    "ast_hash": "9a6fd9e99bc40fe9b7c12d30e520c5cb",
+    "semantic_hash": "9a6fd9e99bc40fe9b7c12d30e520c5cb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/mask.py": {
+    "mtime": 1781295105.3030856,
+    "ast_hash": "9bca523ad7fd78f5e14bd8b9b1c770f5",
+    "semantic_hash": "9bca523ad7fd78f5e14bd8b9b1c770f5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/misc.py": {
+    "mtime": 1781295105.3032103,
+    "ast_hash": "15e6d67e95e00c58a7faaecbb4d5f7f5",
+    "semantic_hash": "15e6d67e95e00c58a7faaecbb4d5f7f5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/sampling.py": {
+    "mtime": 1781295105.3037145,
+    "ast_hash": "59dc5dea255dc42a5ee19e5cfc7fdb9c",
+    "semantic_hash": "59dc5dea255dc42a5ee19e5cfc7fdb9c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/segmentation.py": {
+    "mtime": 1781295105.303882,
+    "ast_hash": "27cd059f28a6025f7eaa52e326fd1d02",
+    "semantic_hash": "27cd059f28a6025f7eaa52e326fd1d02"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/text.py": {
+    "mtime": 1781295105.3040588,
+    "ast_hash": "1b1e3eacd18c28eaabfa4fcf551b79e6",
+    "semantic_hash": "1b1e3eacd18c28eaabfa4fcf551b79e6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/utils.py": {
+    "mtime": 1781295105.3041408,
+    "ast_hash": "6ed8303d9f709b5979433379422138de",
+    "semantic_hash": "6ed8303d9f709b5979433379422138de"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/workflow_all_nodes.json": {
+    "mtime": 1781295105.3043063,
+    "ast_hash": "f5c481b2a3059c8e021870f330d57cf5",
+    "semantic_hash": "f5c481b2a3059c8e021870f330d57cf5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/__init__.py": {
+    "mtime": 1780870159.1161242,
+    "ast_hash": "b0af006802554d9311bb52da62126fb9",
+    "semantic_hash": "b0af006802554d9311bb52da62126fb9"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/conftest.py": {
+    "mtime": 1780867746.866698,
+    "ast_hash": "40ee46b207dbee8d7a916dccfa17786e",
+    "semantic_hash": "40ee46b207dbee8d7a916dccfa17786e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/ideogram4_f6_workflow.json": {
+    "mtime": 1780895158.3123167,
+    "ast_hash": "43b654677c66054e5e7407f1010f1895",
+    "semantic_hash": "43b654677c66054e5e7407f1010f1895"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/ideogram4_f7_i2i_workflow.json": {
+    "mtime": 1780896965.8245082,
+    "ast_hash": "472f7ce033c3be50652cfc2512f28cdf",
+    "semantic_hash": "472f7ce033c3be50652cfc2512f28cdf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/ideogram4_nodes.py": {
+    "mtime": 1780875758.930298,
+    "ast_hash": "9a2c180ae06c618c2e20518c0dcdecbc",
+    "semantic_hash": "9a2c180ae06c618c2e20518c0dcdecbc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/ideogram4_t2i_workflow.json": {
+    "mtime": 1780878353.9854808,
+    "ast_hash": "301e4d16b277a4519c8465c632ade1be",
+    "semantic_hash": "301e4d16b277a4519c8465c632ade1be"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/llm.py": {
+    "mtime": 1780875994.0982904,
+    "ast_hash": "26687045fe31f9df9139624264440f55",
+    "semantic_hash": "26687045fe31f9df9139624264440f55"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/regions.py": {
+    "mtime": 1780870007.1578174,
+    "ast_hash": "974141ef864fee5970521eaf2f9a49ef",
+    "semantic_hash": "974141ef864fee5970521eaf2f9a49ef"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/schema.py": {
+    "mtime": 1780868021.043155,
+    "ast_hash": "01400dba1f3d376e23a752b9524d4cda",
+    "semantic_hash": "01400dba1f3d376e23a752b9524d4cda"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_ideogram4_scheduler.py": {
+    "mtime": 1780878261.318395,
+    "ast_hash": "6fc3a15a3ea5961ef5345af63ee1ee45",
+    "semantic_hash": "6fc3a15a3ea5961ef5345af63ee1ee45"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_llm.py": {
+    "mtime": 1780875265.8421316,
+    "ast_hash": "fcd6aeab82c0483f539764f53f201f71",
+    "semantic_hash": "fcd6aeab82c0483f539764f53f201f71"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_llm_integration.py": {
+    "mtime": 1780876273.8538299,
+    "ast_hash": "80f019d6e5a626fadd91cb01d1a36765",
+    "semantic_hash": "80f019d6e5a626fadd91cb01d1a36765"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_nodes.py": {
+    "mtime": 1780875589.2472906,
+    "ast_hash": "dcfbf84ac6564f65119041a444164cb6",
+    "semantic_hash": "dcfbf84ac6564f65119041a444164cb6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_regions.py": {
+    "mtime": 1780869986.1228013,
+    "ast_hash": "e034ac4b47edbc8b4e989bdcfd183754",
+    "semantic_hash": "e034ac4b47edbc8b4e989bdcfd183754"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/tests/test_schema.py": {
+    "mtime": 1780867998.9086819,
+    "ast_hash": "b825f9c571485d23617a1863f68c3b8a",
+    "semantic_hash": "b825f9c571485d23617a1863f68c3b8a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/web/ideogram4_region_canvas.js": {
+    "mtime": 1780872682.7451787,
+    "ast_hash": "879e6343839e751c8f659d9694222de9",
+    "semantic_hash": "879e6343839e751c8f659d9694222de9"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/.prettierrc.json": {
+    "mtime": 1781295104.3612647,
+    "ast_hash": "c7cf27a1911e6b1e3cebc71bb0a0b63a",
+    "semantic_hash": "c7cf27a1911e6b1e3cebc71bb0a0b63a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/__build__.py": {
+    "mtime": 1781295104.3616962,
+    "ast_hash": "fffb1d45ef209e4ec68a07528f5256d2",
+    "semantic_hash": "fffb1d45ef209e4ec68a07528f5256d2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/__commit__.py": {
+    "mtime": 1781295104.3617504,
+    "ast_hash": "19819bca0fde4e0a1b1b5b0cdf953f0c",
+    "semantic_hash": "19819bca0fde4e0a1b1b5b0cdf953f0c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/__init__.py": {
+    "mtime": 1781295104.3618796,
+    "ast_hash": "99dc4398b3e66d4702b7e0fb7dbf1d9e",
+    "semantic_hash": "99dc4398b3e66d4702b7e0fb7dbf1d9e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/__update_comfy__.py": {
+    "mtime": 1781295104.3619382,
+    "ast_hash": "15cd980d6e3152f38430d761cc495d50",
+    "semantic_hash": "15cd980d6e3152f38430d761cc495d50"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/package.json": {
+    "mtime": 1781295104.3692658,
+    "ast_hash": "e315f3079ef03fb5dbd166609ded1084",
+    "semantic_hash": "e315f3079ef03fb5dbd166609ded1084"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/prestartup_script.py": {
+    "mtime": 1781295104.3694842,
+    "ast_hash": "acdfa6ba5d6dea74608856e96b48406b",
+    "semantic_hash": "acdfa6ba5d6dea74608856e96b48406b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/__init__.py": {
+    "mtime": 1781295104.369555,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/any_switch.py": {
+    "mtime": 1781295104.3696315,
+    "ast_hash": "f4d585a627a0461350e8c10f21e86db3",
+    "semantic_hash": "f4d585a627a0461350e8c10f21e86db3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/config.py": {
+    "mtime": 1781295104.3697097,
+    "ast_hash": "3b02c17d8857010bc7ebc938360c8f35",
+    "semantic_hash": "3b02c17d8857010bc7ebc938360c8f35"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/constants.py": {
+    "mtime": 1781295104.3697674,
+    "ast_hash": "4e27f255196a574635cbb83e0453bfc7",
+    "semantic_hash": "4e27f255196a574635cbb83e0453bfc7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context.py": {
+    "mtime": 1781295104.3698297,
+    "ast_hash": "6cc2a6bf18dd1eaac483f860e262fa8f",
+    "semantic_hash": "6cc2a6bf18dd1eaac483f860e262fa8f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_big.py": {
+    "mtime": 1781295104.369897,
+    "ast_hash": "55fba73b8fea186012e5da7aed3d63f0",
+    "semantic_hash": "55fba73b8fea186012e5da7aed3d63f0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_merge.py": {
+    "mtime": 1781295104.3699756,
+    "ast_hash": "35b2adcc8b6b6ea62a977ada5fd54cc5",
+    "semantic_hash": "35b2adcc8b6b6ea62a977ada5fd54cc5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_merge_big.py": {
+    "mtime": 1781295104.3700564,
+    "ast_hash": "fe3771ad118e4790b7890ef9cc995b33",
+    "semantic_hash": "fe3771ad118e4790b7890ef9cc995b33"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_switch.py": {
+    "mtime": 1781295104.3701227,
+    "ast_hash": "6f48f5600bc87ad8b5c2e69f95a69826",
+    "semantic_hash": "6f48f5600bc87ad8b5c2e69f95a69826"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_switch_big.py": {
+    "mtime": 1781295104.370186,
+    "ast_hash": "0d64b87c11521aaf75d8dea251e7bd60",
+    "semantic_hash": "0d64b87c11521aaf75d8dea251e7bd60"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/context_utils.py": {
+    "mtime": 1781295104.3702803,
+    "ast_hash": "fefdcebc10046067624f5f891d38ac16",
+    "semantic_hash": "fefdcebc10046067624f5f891d38ac16"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/display_any.py": {
+    "mtime": 1781295104.3703523,
+    "ast_hash": "072a162a78e7eb3971ded61245ac4d14",
+    "semantic_hash": "072a162a78e7eb3971ded61245ac4d14"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/dynamic_context.py": {
+    "mtime": 1781295104.3704295,
+    "ast_hash": "11f6ac82de07fc090c0ca3875cfd9f31",
+    "semantic_hash": "11f6ac82de07fc090c0ca3875cfd9f31"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/dynamic_context_switch.py": {
+    "mtime": 1781295104.370505,
+    "ast_hash": "e3f55fc1f79176556d1ce8a04fab1020",
+    "semantic_hash": "e3f55fc1f79176556d1ce8a04fab1020"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/image_comparer.py": {
+    "mtime": 1781295104.3705676,
+    "ast_hash": "902fd6dceb9b6c9218bc3770dc04f44a",
+    "semantic_hash": "902fd6dceb9b6c9218bc3770dc04f44a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/image_inset_crop.py": {
+    "mtime": 1781295104.3706264,
+    "ast_hash": "dd0b18ed343c70708a83afe103f98151",
+    "semantic_hash": "dd0b18ed343c70708a83afe103f98151"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/image_or_latent_size.py": {
+    "mtime": 1781295104.3706858,
+    "ast_hash": "eec00e1fdba66e8e1f5d014941366e28",
+    "semantic_hash": "eec00e1fdba66e8e1f5d014941366e28"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/image_resize.py": {
+    "mtime": 1781295104.3707702,
+    "ast_hash": "8ef647fadf54539f84c3c84dcfdc27d7",
+    "semantic_hash": "8ef647fadf54539f84c3c84dcfdc27d7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/ksampler_config.py": {
+    "mtime": 1781295104.370831,
+    "ast_hash": "676a9039418e11ca819b48d90431c147",
+    "semantic_hash": "676a9039418e11ca819b48d90431c147"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/log.py": {
+    "mtime": 1781295104.3708959,
+    "ast_hash": "fdac856ea988e1d90b44263b5b3fdad8",
+    "semantic_hash": "fdac856ea988e1d90b44263b5b3fdad8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/lora_stack.py": {
+    "mtime": 1781295104.3710012,
+    "ast_hash": "dda3d6c9f90df047595be679fa177646",
+    "semantic_hash": "dda3d6c9f90df047595be679fa177646"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_lora_loader.py": {
+    "mtime": 1781295104.3711562,
+    "ast_hash": "f82e4d800afa4d8747e8c71e84975ecb",
+    "semantic_hash": "f82e4d800afa4d8747e8c71e84975ecb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_primitive.py": {
+    "mtime": 1781295104.371231,
+    "ast_hash": "f1568a32f32702b1f1bd03ac3a9d01a6",
+    "semantic_hash": "f1568a32f32702b1f1bd03ac3a9d01a6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_prompt.py": {
+    "mtime": 1781295104.3713038,
+    "ast_hash": "66a12feceeab59987183099dcfa2b722",
+    "semantic_hash": "66a12feceeab59987183099dcfa2b722"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_prompt_simple.py": {
+    "mtime": 1781295104.3713906,
+    "ast_hash": "d3f2a418e907932f402db3925b9e8dc8",
+    "semantic_hash": "d3f2a418e907932f402db3925b9e8dc8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_prompt_utils.py": {
+    "mtime": 1781295104.3715105,
+    "ast_hash": "cca6b6284dde323b6d1e2b8b1c5280a4",
+    "semantic_hash": "cca6b6284dde323b6d1e2b8b1c5280a4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/power_puter.py": {
+    "mtime": 1781295104.3716252,
+    "ast_hash": "462b1686386493180bad14b7b10e51db",
+    "semantic_hash": "462b1686386493180bad14b7b10e51db"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/pyproject.py": {
+    "mtime": 1781295104.3717163,
+    "ast_hash": "9c59f24b1d28eaf2666d6d93b111b3a0",
+    "semantic_hash": "9c59f24b1d28eaf2666d6d93b111b3a0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/sdxl_empty_latent_image.py": {
+    "mtime": 1781295104.3717904,
+    "ast_hash": "5f5696ebf241fcfd42866d6285f08370",
+    "semantic_hash": "5f5696ebf241fcfd42866d6285f08370"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/sdxl_power_prompt_postive.py": {
+    "mtime": 1781295104.3718827,
+    "ast_hash": "b809d373b07aee598321f9b88123201a",
+    "semantic_hash": "b809d373b07aee598321f9b88123201a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/sdxl_power_prompt_simple.py": {
+    "mtime": 1781295104.3719633,
+    "ast_hash": "20d4117cace44b3d384055548e8b2aeb",
+    "semantic_hash": "20d4117cace44b3d384055548e8b2aeb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/seed.py": {
+    "mtime": 1781295104.372052,
+    "ast_hash": "e80797e5c8806e777e16c5abd683b191",
+    "semantic_hash": "e80797e5c8806e777e16c5abd683b191"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/server/rgthree_server.py": {
+    "mtime": 1781295104.3722155,
+    "ast_hash": "5f01d730a4ed07d5f9cc94f846a2bed6",
+    "semantic_hash": "5f01d730a4ed07d5f9cc94f846a2bed6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/server/routes_config.py": {
+    "mtime": 1781295104.3723242,
+    "ast_hash": "e8a1a7435887b56eebce677b94651c3d",
+    "semantic_hash": "e8a1a7435887b56eebce677b94651c3d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/server/routes_model_info.py": {
+    "mtime": 1781295104.3724213,
+    "ast_hash": "c156d793eeb0b97eea9afdc2628f7d80",
+    "semantic_hash": "c156d793eeb0b97eea9afdc2628f7d80"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/server/utils_info.py": {
+    "mtime": 1781295104.3725848,
+    "ast_hash": "6898b76c7bd72f4ecb90652c1de565b0",
+    "semantic_hash": "6898b76c7bd72f4ecb90652c1de565b0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/server/utils_server.py": {
+    "mtime": 1781295104.372681,
+    "ast_hash": "384698dda678bfb4437b2a23e24a0301",
+    "semantic_hash": "384698dda678bfb4437b2a23e24a0301"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/utils.py": {
+    "mtime": 1781295104.3728092,
+    "ast_hash": "ff40a479021b5a69faf12c374051f79d",
+    "semantic_hash": "ff40a479021b5a69faf12c374051f79d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/utils_graph.py": {
+    "mtime": 1781295104.372876,
+    "ast_hash": "20fc74c7ce6b0044e61a541fb65d5148",
+    "semantic_hash": "20fc74c7ce6b0044e61a541fb65d5148"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/py/utils_userdata.py": {
+    "mtime": 1781295104.3729434,
+    "ast_hash": "a23fbe6cd8ca313c8b2d07e6e804bfbe",
+    "semantic_hash": "a23fbe6cd8ca313c8b2d07e6e804bfbe"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/any_switch.ts": {
+    "mtime": 1781295104.3734927,
+    "ast_hash": "2659d158296aa892b5d8bfbf0e47e4b0",
+    "semantic_hash": "2659d158296aa892b5d8bfbf0e47e4b0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/base_any_input_connected_node.ts": {
+    "mtime": 1781295104.3736675,
+    "ast_hash": "67dd3abc5f3f724a61a7932655d1cc65",
+    "semantic_hash": "67dd3abc5f3f724a61a7932655d1cc65"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/base_node.ts": {
+    "mtime": 1781295104.373804,
+    "ast_hash": "4a8caaea7910f461f8a357691bf681c2",
+    "semantic_hash": "4a8caaea7910f461f8a357691bf681c2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/base_node_collector.ts": {
+    "mtime": 1781295104.3738985,
+    "ast_hash": "5d18fc4223517b55a4db99c49e7c0ec1",
+    "semantic_hash": "5d18fc4223517b55a4db99c49e7c0ec1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/base_node_mode_changer.ts": {
+    "mtime": 1781295104.3739798,
+    "ast_hash": "2951e92ee4ca97f3e2f80a0ce4f340a6",
+    "semantic_hash": "2951e92ee4ca97f3e2f80a0ce4f340a6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/base_power_prompt.ts": {
+    "mtime": 1781295104.3741207,
+    "ast_hash": "aef7d0e06149ef36d3ffceab337cbbd5",
+    "semantic_hash": "aef7d0e06149ef36d3ffceab337cbbd5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/bookmark.ts": {
+    "mtime": 1781295104.3744051,
+    "ast_hash": "cdf29c967155e5af04bace727d47eac2",
+    "semantic_hash": "cdf29c967155e5af04bace727d47eac2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/bypasser.ts": {
+    "mtime": 1781295104.374513,
+    "ast_hash": "c6fe8e6c705613507d5ac0257865cc96",
+    "semantic_hash": "c6fe8e6c705613507d5ac0257865cc96"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/comfy_ui_bar.ts": {
+    "mtime": 1781295104.3746095,
+    "ast_hash": "34970bbfac557a2a922ada0c16f8716c",
+    "semantic_hash": "34970bbfac557a2a922ada0c16f8716c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/config.ts": {
+    "mtime": 1781295104.3747807,
+    "ast_hash": "eed335589170e9c79c9179453533a7a4",
+    "semantic_hash": "eed335589170e9c79c9179453533a7a4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/constants.ts": {
+    "mtime": 1781295104.3748684,
+    "ast_hash": "b544ab21434e46c21542a695f63a3d80",
+    "semantic_hash": "b544ab21434e46c21542a695f63a3d80"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/context.ts": {
+    "mtime": 1781295104.3749516,
+    "ast_hash": "64fa27cbf2a112137eb70bff4e128c82",
+    "semantic_hash": "64fa27cbf2a112137eb70bff4e128c82"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/dialog_info.ts": {
+    "mtime": 1781295104.3751066,
+    "ast_hash": "4a9b2e7285d1ee2e2c74dbcd8a72b0e2",
+    "semantic_hash": "4a9b2e7285d1ee2e2c74dbcd8a72b0e2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/display_any.ts": {
+    "mtime": 1781295104.3751626,
+    "ast_hash": "993aca9af8669431dd2352fdb5482acf",
+    "semantic_hash": "993aca9af8669431dd2352fdb5482acf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/dynamic_context.ts": {
+    "mtime": 1781295104.375283,
+    "ast_hash": "d388a68dc25f5b912539fcb4e9318f26",
+    "semantic_hash": "d388a68dc25f5b912539fcb4e9318f26"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/dynamic_context_base.ts": {
+    "mtime": 1781295104.3753688,
+    "ast_hash": "2334db96fcbc17519fead90c60e4c76e",
+    "semantic_hash": "2334db96fcbc17519fead90c60e4c76e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/dynamic_context_switch.ts": {
+    "mtime": 1781295104.375454,
+    "ast_hash": "6fbfeb50c9582ed7b5a34f9ef1f4183f",
+    "semantic_hash": "6fbfeb50c9582ed7b5a34f9ef1f4183f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/fast_actions_button.ts": {
+    "mtime": 1781295104.3755777,
+    "ast_hash": "61627954dc535989953c4a6f2c6a364d",
+    "semantic_hash": "61627954dc535989953c4a6f2c6a364d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/fast_groups_bypasser.ts": {
+    "mtime": 1781295104.3756363,
+    "ast_hash": "7c738ccd8778cb3a0576196a49482a52",
+    "semantic_hash": "7c738ccd8778cb3a0576196a49482a52"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/fast_groups_muter.ts": {
+    "mtime": 1781295104.3756943,
+    "ast_hash": "101c36168925e38abe01730bc3319ce6",
+    "semantic_hash": "101c36168925e38abe01730bc3319ce6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/feature_group_fast_toggle.ts": {
+    "mtime": 1781295104.375839,
+    "ast_hash": "78eb56e7776d9a6c2ec0d144296df5bc",
+    "semantic_hash": "78eb56e7776d9a6c2ec0d144296df5bc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/feature_import_individual_nodes.ts": {
+    "mtime": 1781295104.375908,
+    "ast_hash": "2ff666179d64d43e385121fce583593d",
+    "semantic_hash": "2ff666179d64d43e385121fce583593d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/image_comparer.ts": {
+    "mtime": 1781295104.3760438,
+    "ast_hash": "8d88f1ff3ed7aee8f2885fbc49a2e14b",
+    "semantic_hash": "8d88f1ff3ed7aee8f2885fbc49a2e14b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/image_inset_crop.ts": {
+    "mtime": 1781295104.376109,
+    "ast_hash": "b23423a238f19815426733e961a61732",
+    "semantic_hash": "b23423a238f19815426733e961a61732"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/image_or_latent_size.ts": {
+    "mtime": 1781295104.3761625,
+    "ast_hash": "502a139e3fa50665934f5966fc923aab",
+    "semantic_hash": "502a139e3fa50665934f5966fc923aab"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/label.ts": {
+    "mtime": 1781295104.3762798,
+    "ast_hash": "1608131a99db4f2c530778d1d68d81bc",
+    "semantic_hash": "1608131a99db4f2c530778d1d68d81bc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/menu_auto_nest.ts": {
+    "mtime": 1781295104.3763604,
+    "ast_hash": "a2ea6a9e1f4ebc6c9a23765dcab2bf5b",
+    "semantic_hash": "a2ea6a9e1f4ebc6c9a23765dcab2bf5b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/menu_copy_image.ts": {
+    "mtime": 1781295104.3764186,
+    "ast_hash": "5d1eef8c96c06441c1b655ac04db1dfc",
+    "semantic_hash": "5d1eef8c96c06441c1b655ac04db1dfc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/menu_queue_node.ts": {
+    "mtime": 1781295104.376477,
+    "ast_hash": "24af9e215d0ae53b6f94ec936ac367b6",
+    "semantic_hash": "24af9e215d0ae53b6f94ec936ac367b6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/muter.ts": {
+    "mtime": 1781295104.3765297,
+    "ast_hash": "92ba942f62ca53713f3d3386e813c267",
+    "semantic_hash": "92ba942f62ca53713f3d3386e813c267"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/node_collector.ts": {
+    "mtime": 1781295104.3766046,
+    "ast_hash": "2aa39ff148c8ba0524f68d0db315fc9f",
+    "semantic_hash": "2aa39ff148c8ba0524f68d0db315fc9f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/node_mode_relay.ts": {
+    "mtime": 1781295104.3767235,
+    "ast_hash": "e6e5b07478c8ecb546ad42661c87ffd1",
+    "semantic_hash": "e6e5b07478c8ecb546ad42661c87ffd1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/node_mode_repeater.ts": {
+    "mtime": 1781295104.3768137,
+    "ast_hash": "f00514624caeb8a951ff742269db08bd",
+    "semantic_hash": "f00514624caeb8a951ff742269db08bd"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/power_conductor.ts": {
+    "mtime": 1781295104.3768766,
+    "ast_hash": "aab1aef78a157e704a3816b2fbd23467",
+    "semantic_hash": "aab1aef78a157e704a3816b2fbd23467"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/power_lora_loader.ts": {
+    "mtime": 1781295104.3769891,
+    "ast_hash": "c40e405c2bbd6637de8f2bdaa37081dd",
+    "semantic_hash": "c40e405c2bbd6637de8f2bdaa37081dd"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/power_primitive.ts": {
+    "mtime": 1781295104.3771007,
+    "ast_hash": "2a5a55cc2b2e00645999f5126e59c995",
+    "semantic_hash": "2a5a55cc2b2e00645999f5126e59c995"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/power_prompt.ts": {
+    "mtime": 1781295104.3771672,
+    "ast_hash": "7fe65fb8df63f12b5b47e3fd6348f3b6",
+    "semantic_hash": "7fe65fb8df63f12b5b47e3fd6348f3b6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/power_puter.ts": {
+    "mtime": 1781295104.3772616,
+    "ast_hash": "130ef12550ff331b39308e4d1148e03c",
+    "semantic_hash": "130ef12550ff331b39308e4d1148e03c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/random_unmuter.ts": {
+    "mtime": 1781295104.377348,
+    "ast_hash": "20d76d9120d67d68074d53d05c5b0488",
+    "semantic_hash": "20d76d9120d67d68074d53d05c5b0488"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/reroute.ts": {
+    "mtime": 1781295104.3774471,
+    "ast_hash": "0a31a031674384bb6b4776b645d4696e",
+    "semantic_hash": "0a31a031674384bb6b4776b645d4696e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/rgthree.ts": {
+    "mtime": 1781295104.3776376,
+    "ast_hash": "a6f6700397fd8ffe9b6b81ad3a556c8a",
+    "semantic_hash": "a6f6700397fd8ffe9b6b81ad3a556c8a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/seed.ts": {
+    "mtime": 1781295104.3777785,
+    "ast_hash": "b8fafc255b6cf39fc38e63b697de6cf3",
+    "semantic_hash": "b8fafc255b6cf39fc38e63b697de6cf3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/services/bookmarks_services.ts": {
+    "mtime": 1781295104.377876,
+    "ast_hash": "2ebf44ba7e8e0e7548f3a67462b486a9",
+    "semantic_hash": "2ebf44ba7e8e0e7548f3a67462b486a9"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/services/config_service.ts": {
+    "mtime": 1781295104.3779426,
+    "ast_hash": "31e0242c5c7e340512d23f1f3e0c0ab1",
+    "semantic_hash": "31e0242c5c7e340512d23f1f3e0c0ab1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/services/context_service.ts": {
+    "mtime": 1781295104.378002,
+    "ast_hash": "f54acc1db9d6e36df6f05db67984c318",
+    "semantic_hash": "f54acc1db9d6e36df6f05db67984c318"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/services/fast_groups_service.ts": {
+    "mtime": 1781295104.3781152,
+    "ast_hash": "3a4f658394cf376d8e04d05704b36542",
+    "semantic_hash": "3a4f658394cf376d8e04d05704b36542"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/services/key_events_services.ts": {
+    "mtime": 1781295104.378226,
+    "ast_hash": "ca720c9f98b297d7075250732df69df1",
+    "semantic_hash": "ca720c9f98b297d7075250732df69df1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/testing/comfyui_env.ts": {
+    "mtime": 1781295104.3783572,
+    "ast_hash": "7d47138fd7ecec1a90d7109c13a68f2e",
+    "semantic_hash": "7d47138fd7ecec1a90d7109c13a68f2e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/testing/runner.ts": {
+    "mtime": 1781295104.3784418,
+    "ast_hash": "5b43f9c5a5213c22eb34e8c4fd67607c",
+    "semantic_hash": "5b43f9c5a5213c22eb34e8c4fd67607c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/testing/utils_test.ts": {
+    "mtime": 1781295104.3785043,
+    "ast_hash": "48e8f89cb49c230b1bfad5cf7600f13a",
+    "semantic_hash": "48e8f89cb49c230b1bfad5cf7600f13a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/tests/context_dynamic_tests.ts": {
+    "mtime": 1781295104.3786542,
+    "ast_hash": "a020d54db86a261cae10a490595f2f67",
+    "semantic_hash": "a020d54db86a261cae10a490595f2f67"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/tests/image_or_latent_size_tests.ts": {
+    "mtime": 1781295104.378748,
+    "ast_hash": "9d126b23d13dd559b04217c534cd4ae5",
+    "semantic_hash": "9d126b23d13dd559b04217c534cd4ae5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/tests/power_puter.ts": {
+    "mtime": 1781295104.3788486,
+    "ast_hash": "8038d900b350256526e76b779b80e394",
+    "semantic_hash": "8038d900b350256526e76b779b80e394"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils.ts": {
+    "mtime": 1781295104.3789783,
+    "ast_hash": "dedc1c8151992787f2e9fe031a3051e4",
+    "semantic_hash": "dedc1c8151992787f2e9fe031a3051e4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils_canvas.ts": {
+    "mtime": 1781295104.3791354,
+    "ast_hash": "7976021aa712598fd1481064edafac61",
+    "semantic_hash": "7976021aa712598fd1481064edafac61"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils_deprecated_comfyui.ts": {
+    "mtime": 1781295104.3792696,
+    "ast_hash": "052343bfe9600ec0014a1a91512213f4",
+    "semantic_hash": "052343bfe9600ec0014a1a91512213f4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils_inputs_outputs.ts": {
+    "mtime": 1781295104.3793273,
+    "ast_hash": "aaf95c6a7181fcd8caf831164486e532",
+    "semantic_hash": "aaf95c6a7181fcd8caf831164486e532"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils_menu.ts": {
+    "mtime": 1781295104.3793983,
+    "ast_hash": "78596b3a74b76dc0836a73ea4c23a8a1",
+    "semantic_hash": "78596b3a74b76dc0836a73ea4c23a8a1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/comfyui/utils_widgets.ts": {
+    "mtime": 1781295104.3795626,
+    "ast_hash": "606e3f829aea3f345f7fbbdcd62fcd29",
+    "semantic_hash": "606e3f829aea3f345f7fbbdcd62fcd29"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/comfyui_shim.ts": {
+    "mtime": 1781295104.379715,
+    "ast_hash": "9bc27aba145022263f3210b1433a704c",
+    "semantic_hash": "9bc27aba145022263f3210b1433a704c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/comfyui_shim_pnginfo.ts": {
+    "mtime": 1781295104.3797972,
+    "ast_hash": "d970ceaf4a8a74365e366fa539e77487",
+    "semantic_hash": "d970ceaf4a8a74365e366fa539e77487"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/components/base_custom_element.ts": {
+    "mtime": 1781295104.3802423,
+    "ast_hash": "74ea3659506b9b25123cbaaf17242a25",
+    "semantic_hash": "74ea3659506b9b25123cbaaf17242a25"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/dialog.ts": {
+    "mtime": 1781295104.3809564,
+    "ast_hash": "e945f77bedfe71280a5028b36d601c8d",
+    "semantic_hash": "e945f77bedfe71280a5028b36d601c8d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/link_fixer.ts": {
+    "mtime": 1781295104.3810475,
+    "ast_hash": "2959b920aedee2b2ba8bd63643310718",
+    "semantic_hash": "2959b920aedee2b2ba8bd63643310718"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/media/svgs.ts": {
+    "mtime": 1781295104.3813224,
+    "ast_hash": "5cd4f5a8f25f4a204861311b27efeb80",
+    "semantic_hash": "5cd4f5a8f25f4a204861311b27efeb80"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/menu.ts": {
+    "mtime": 1781295104.3814125,
+    "ast_hash": "d17ffec301f06e75875bc55f52b7b96a",
+    "semantic_hash": "d17ffec301f06e75875bc55f52b7b96a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/model_info_service.ts": {
+    "mtime": 1781295104.381473,
+    "ast_hash": "d331c1fc23a9907aeb67ba314324a3cf",
+    "semantic_hash": "d331c1fc23a9907aeb67ba314324a3cf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/progress_bar.ts": {
+    "mtime": 1781295104.3817165,
+    "ast_hash": "0251aeade5b8f0bc410d33ce2960baa5",
+    "semantic_hash": "0251aeade5b8f0bc410d33ce2960baa5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/prompt_service.ts": {
+    "mtime": 1781295104.381886,
+    "ast_hash": "4f916b1eb1c8df37845cdacbf51f4bdc",
+    "semantic_hash": "4f916b1eb1c8df37845cdacbf51f4bdc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/py_parser.ts": {
+    "mtime": 1781295104.3819969,
+    "ast_hash": "d36b19c12adf12a19fe670c19db6740f",
+    "semantic_hash": "d36b19c12adf12a19fe670c19db6740f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/rgthree_api.ts": {
+    "mtime": 1781295104.382128,
+    "ast_hash": "31cf03cc1f5b7aaca4178b100b674fd6",
+    "semantic_hash": "31cf03cc1f5b7aaca4178b100b674fd6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/shared_utils.ts": {
+    "mtime": 1781295104.3822083,
+    "ast_hash": "f030665f12a83aa790e8dbb98d0742b1",
+    "semantic_hash": "f030665f12a83aa790e8dbb98d0742b1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/utils_dom.ts": {
+    "mtime": 1781295104.3823636,
+    "ast_hash": "0087371194b21353b7c450f674426302",
+    "semantic_hash": "0087371194b21353b7c450f674426302"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/utils_templates.ts": {
+    "mtime": 1781295104.3824446,
+    "ast_hash": "d990f38aaf3894ee9e01edd5137c6427",
+    "semantic_hash": "d990f38aaf3894ee9e01edd5137c6427"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/utils_workflow.ts": {
+    "mtime": 1781295104.38251,
+    "ast_hash": "22db4fd0be15ebdac52251081dc45ffe",
+    "semantic_hash": "22db4fd0be15ebdac52251081dc45ffe"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/lib/tree-sitter.js": {
+    "mtime": 1781295104.3834102,
+    "ast_hash": "e631fd871a0194bcc56798e94b5af6ed",
+    "semantic_hash": "e631fd871a0194bcc56798e94b5af6ed"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/link_fixer/link_page.ts": {
+    "mtime": 1781295104.3841062,
+    "ast_hash": "f680e08ef75c187a519e4ef8327007da",
+    "semantic_hash": "f680e08ef75c187a519e4ef8327007da"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/models/components/model-info-card.ts": {
+    "mtime": 1781295104.38434,
+    "ast_hash": "ad1ff089720bb069bc8c05a65f56be37",
+    "semantic_hash": "ad1ff089720bb069bc8c05a65f56be37"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/models/models_info_page.ts": {
+    "mtime": 1781295104.3845806,
+    "ast_hash": "af0541e378ce91ccfa4ffcbe574c9b06",
+    "semantic_hash": "af0541e378ce91ccfa4ffcbe574c9b06"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/scripts_comfy/api.ts": {
+    "mtime": 1781295104.384765,
+    "ast_hash": "b59bc1256c31dd436ce2fb359a97c191",
+    "semantic_hash": "b59bc1256c31dd436ce2fb359a97c191"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/scripts_comfy/app.ts": {
+    "mtime": 1781295104.3848238,
+    "ast_hash": "de38575c63b4058ada610e1789d08694",
+    "semantic_hash": "de38575c63b4058ada610e1789d08694"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/scripts_comfy/widgets.ts": {
+    "mtime": 1781295104.3848796,
+    "ast_hash": "67f5193d0fefad04ea67f9a3aca0a7e3",
+    "semantic_hash": "67f5193d0fefad04ea67f9a3aca0a7e3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/typings/comfy.d.ts": {
+    "mtime": 1781295104.384967,
+    "ast_hash": "c5d8087dae59b2baa1ba62de8a68a81a",
+    "semantic_hash": "c5d8087dae59b2baa1ba62de8a68a81a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/typings/index.d.ts": {
+    "mtime": 1781295104.3850274,
+    "ast_hash": "51715b83160faac5a36a27c70448e4db",
+    "semantic_hash": "51715b83160faac5a36a27c70448e4db"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/typings/litegraph.d.ts": {
+    "mtime": 1781295104.3851583,
+    "ast_hash": "464c7fac830f8119a35fa8530a5fe268",
+    "semantic_hash": "464c7fac830f8119a35fa8530a5fe268"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/typings/rgthree.d.ts": {
+    "mtime": 1781295104.385217,
+    "ast_hash": "2861914cfbc76165aead9e1b9ee5d2c2",
+    "semantic_hash": "2861914cfbc76165aead9e1b9ee5d2c2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/typings/web-tree-sitter.d.ts": {
+    "mtime": 1781295104.3852754,
+    "ast_hash": "7c774d06419da04d51604921136e2abf",
+    "semantic_hash": "7c774d06419da04d51604921136e2abf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/tsconfig.json": {
+    "mtime": 1781295104.385342,
+    "ast_hash": "e0da404dd012fef48be44c96fb3940bb",
+    "semantic_hash": "e0da404dd012fef48be44c96fb3940bb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/any_switch.js": {
+    "mtime": 1781295104.3854678,
+    "ast_hash": "0b6fc3b694b7098262078db5934a3e4d",
+    "semantic_hash": "0b6fc3b694b7098262078db5934a3e4d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/base_any_input_connected_node.js": {
+    "mtime": 1781295104.3855882,
+    "ast_hash": "2ac55cf1186397726cb671bc9dd08868",
+    "semantic_hash": "2ac55cf1186397726cb671bc9dd08868"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/base_node.js": {
+    "mtime": 1781295104.3857229,
+    "ast_hash": "fe2809f55803cf92ed74e6987c68624f",
+    "semantic_hash": "fe2809f55803cf92ed74e6987c68624f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/base_node_collector.js": {
+    "mtime": 1781295104.385785,
+    "ast_hash": "45ed4aa97a010333e6330b18afe540bf",
+    "semantic_hash": "45ed4aa97a010333e6330b18afe540bf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/base_node_mode_changer.js": {
+    "mtime": 1781295104.3858564,
+    "ast_hash": "665ba8567338fde828cafa4b6e07bc4a",
+    "semantic_hash": "665ba8567338fde828cafa4b6e07bc4a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/base_power_prompt.js": {
+    "mtime": 1781295104.385975,
+    "ast_hash": "b9a34a916b28b170be3196b282ea52a1",
+    "semantic_hash": "b9a34a916b28b170be3196b282ea52a1"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/bookmark.js": {
+    "mtime": 1781295104.3860612,
+    "ast_hash": "69e2a192e452d803c7e24390779745ec",
+    "semantic_hash": "69e2a192e452d803c7e24390779745ec"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/bypasser.js": {
+    "mtime": 1781295104.3861175,
+    "ast_hash": "f46e6e2f407458774ef269bc7dde84c3",
+    "semantic_hash": "f46e6e2f407458774ef269bc7dde84c3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/comfy_ui_bar.js": {
+    "mtime": 1781295104.386222,
+    "ast_hash": "c5e4c727fac1c2e6359ad00409cf55cc",
+    "semantic_hash": "c5e4c727fac1c2e6359ad00409cf55cc"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/config.js": {
+    "mtime": 1781295104.3863478,
+    "ast_hash": "01d6c3917d842e42c5be9b0c0c6b1ad6",
+    "semantic_hash": "01d6c3917d842e42c5be9b0c0c6b1ad6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/constants.js": {
+    "mtime": 1781295104.3864288,
+    "ast_hash": "532e0abd83d4a8cc2530fe7dfcd83365",
+    "semantic_hash": "532e0abd83d4a8cc2530fe7dfcd83365"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/context.js": {
+    "mtime": 1781295104.3865533,
+    "ast_hash": "64c585791f61eee90ec788c01e5438d4",
+    "semantic_hash": "64c585791f61eee90ec788c01e5438d4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/dialog_info.js": {
+    "mtime": 1781295104.3867211,
+    "ast_hash": "2141c1a6ba9b3b6d691dc41e12b12bfe",
+    "semantic_hash": "2141c1a6ba9b3b6d691dc41e12b12bfe"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/display_any.js": {
+    "mtime": 1781295104.3868954,
+    "ast_hash": "73b7b431f14ab12609a73dddc2d1c098",
+    "semantic_hash": "73b7b431f14ab12609a73dddc2d1c098"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/dynamic_context.js": {
+    "mtime": 1781295104.3870919,
+    "ast_hash": "b78b7dd46d64091b8c0e7753f08d97ef",
+    "semantic_hash": "b78b7dd46d64091b8c0e7753f08d97ef"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/dynamic_context_base.js": {
+    "mtime": 1781295104.3874896,
+    "ast_hash": "3c8942189bf6880f7aa7af699a4f72b8",
+    "semantic_hash": "3c8942189bf6880f7aa7af699a4f72b8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/dynamic_context_switch.js": {
+    "mtime": 1781295104.3877087,
+    "ast_hash": "cc5eb3d209a1e47c23e44db672620fe5",
+    "semantic_hash": "cc5eb3d209a1e47c23e44db672620fe5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/fast_actions_button.js": {
+    "mtime": 1781295104.387908,
+    "ast_hash": "3d64cf628db35456f781f1b792f718e7",
+    "semantic_hash": "3d64cf628db35456f781f1b792f718e7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/fast_groups_bypasser.js": {
+    "mtime": 1781295104.3880222,
+    "ast_hash": "4790630058df8df2f8e68f574877a1a4",
+    "semantic_hash": "4790630058df8df2f8e68f574877a1a4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/fast_groups_muter.js": {
+    "mtime": 1781295104.3881187,
+    "ast_hash": "aed385531f5746d7f4dd805076d73822",
+    "semantic_hash": "aed385531f5746d7f4dd805076d73822"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/feature_group_fast_toggle.js": {
+    "mtime": 1781295104.3883188,
+    "ast_hash": "9d3695981f2255447da2857a9d698cc5",
+    "semantic_hash": "9d3695981f2255447da2857a9d698cc5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/feature_import_individual_nodes.js": {
+    "mtime": 1781295104.388389,
+    "ast_hash": "b3124ae161d6ba57e554679de3e16182",
+    "semantic_hash": "b3124ae161d6ba57e554679de3e16182"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/image_comparer.js": {
+    "mtime": 1781295104.388531,
+    "ast_hash": "b75e26689e5f078967c3c355e4169535",
+    "semantic_hash": "b75e26689e5f078967c3c355e4169535"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/image_inset_crop.js": {
+    "mtime": 1781295104.3886096,
+    "ast_hash": "e89ed9d03944fa38b0da4ef09bc69822",
+    "semantic_hash": "e89ed9d03944fa38b0da4ef09bc69822"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/image_or_latent_size.js": {
+    "mtime": 1781295104.3887153,
+    "ast_hash": "ade89d613fc91a4dff023ed5dbfdee4c",
+    "semantic_hash": "ade89d613fc91a4dff023ed5dbfdee4c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/label.js": {
+    "mtime": 1781295104.3888323,
+    "ast_hash": "ca4782cec8897190ac6a0bce115d36e3",
+    "semantic_hash": "ca4782cec8897190ac6a0bce115d36e3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/menu_auto_nest.js": {
+    "mtime": 1781295104.388915,
+    "ast_hash": "a2e968f842d2866431fdedf351b1d545",
+    "semantic_hash": "a2e968f842d2866431fdedf351b1d545"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/menu_copy_image.js": {
+    "mtime": 1781295104.3889806,
+    "ast_hash": "bf0825a6dbc6490389a2e6e00f72c6bb",
+    "semantic_hash": "bf0825a6dbc6490389a2e6e00f72c6bb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/menu_queue_node.js": {
+    "mtime": 1781295104.389046,
+    "ast_hash": "5346fe9edac697371845a64dba1dc0b2",
+    "semantic_hash": "5346fe9edac697371845a64dba1dc0b2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/muter.js": {
+    "mtime": 1781295104.3891084,
+    "ast_hash": "ac3f6481df82bd65f019790773b936b7",
+    "semantic_hash": "ac3f6481df82bd65f019790773b936b7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/node_collector.js": {
+    "mtime": 1781295104.3891895,
+    "ast_hash": "e11c0ef743a83ec9f3e42cf947d2dfc3",
+    "semantic_hash": "e11c0ef743a83ec9f3e42cf947d2dfc3"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/node_mode_relay.js": {
+    "mtime": 1781295104.3893232,
+    "ast_hash": "d16e7d33a8ea29b9d2fca13acbec2791",
+    "semantic_hash": "d16e7d33a8ea29b9d2fca13acbec2791"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/node_mode_repeater.js": {
+    "mtime": 1781295104.3894186,
+    "ast_hash": "586dc97fded3da558dfbdc620b7cbf94",
+    "semantic_hash": "586dc97fded3da558dfbdc620b7cbf94"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/power_conductor.js": {
+    "mtime": 1781295104.3895016,
+    "ast_hash": "87e30538d390c160544507d2f7a9bfa4",
+    "semantic_hash": "87e30538d390c160544507d2f7a9bfa4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/power_lora_loader.js": {
+    "mtime": 1781295104.3895695,
+    "ast_hash": "e50ca6a15095a7594b98697a55c734b5",
+    "semantic_hash": "e50ca6a15095a7594b98697a55c734b5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/power_primitive.js": {
+    "mtime": 1781295104.3896947,
+    "ast_hash": "8f7b7f2f9af54bd69f42607ae4ff5b1d",
+    "semantic_hash": "8f7b7f2f9af54bd69f42607ae4ff5b1d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/power_prompt.js": {
+    "mtime": 1781295104.3897724,
+    "ast_hash": "b9a9879aafc66ad7e6b366abebe25c68",
+    "semantic_hash": "b9a9879aafc66ad7e6b366abebe25c68"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/power_puter.js": {
+    "mtime": 1781295104.3899164,
+    "ast_hash": "497bdcb300ffc8cb218676f1506f84c9",
+    "semantic_hash": "497bdcb300ffc8cb218676f1506f84c9"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/random_unmuter.js": {
+    "mtime": 1781295104.3899894,
+    "ast_hash": "7e2ef8b0fc3aef2c42401f1b9cf12edf",
+    "semantic_hash": "7e2ef8b0fc3aef2c42401f1b9cf12edf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/reroute.js": {
+    "mtime": 1781295104.390106,
+    "ast_hash": "279c99f63bd91bec79bbb08e6291058d",
+    "semantic_hash": "279c99f63bd91bec79bbb08e6291058d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/rgthree.js": {
+    "mtime": 1781295104.390352,
+    "ast_hash": "c8bc44b5d8c75a94044d92f7bd7709c7",
+    "semantic_hash": "c8bc44b5d8c75a94044d92f7bd7709c7"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/seed.js": {
+    "mtime": 1781295104.390493,
+    "ast_hash": "636fa427c9cf8d963982ffe7cb3a6c43",
+    "semantic_hash": "636fa427c9cf8d963982ffe7cb3a6c43"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/services/bookmarks_services.js": {
+    "mtime": 1781295104.3906078,
+    "ast_hash": "89c12c8a295074d9eed24bbc6a080013",
+    "semantic_hash": "89c12c8a295074d9eed24bbc6a080013"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/services/config_service.js": {
+    "mtime": 1781295104.3906713,
+    "ast_hash": "f221700ee83942ba9341a96ae7644374",
+    "semantic_hash": "f221700ee83942ba9341a96ae7644374"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/services/context_service.js": {
+    "mtime": 1781295104.3907292,
+    "ast_hash": "f72c29ed4324e413b68f7d6269db6c8c",
+    "semantic_hash": "f72c29ed4324e413b68f7d6269db6c8c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/services/fast_groups_service.js": {
+    "mtime": 1781295104.3908267,
+    "ast_hash": "15313d2b4b5c89a1ce5a136680290d37",
+    "semantic_hash": "15313d2b4b5c89a1ce5a136680290d37"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/services/key_events_services.js": {
+    "mtime": 1781295104.3909311,
+    "ast_hash": "933d8840c550ad9fbf376a21303fb422",
+    "semantic_hash": "933d8840c550ad9fbf376a21303fb422"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils.js": {
+    "mtime": 1781295104.391043,
+    "ast_hash": "ea5b84b215685280cc489cca7971f776",
+    "semantic_hash": "ea5b84b215685280cc489cca7971f776"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils_canvas.js": {
+    "mtime": 1781295104.3911977,
+    "ast_hash": "03ef813953e1cec3ebb8102caec9dabb",
+    "semantic_hash": "03ef813953e1cec3ebb8102caec9dabb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils_deprecated_comfyui.js": {
+    "mtime": 1781295104.3913033,
+    "ast_hash": "602e6d143b5ac01a3a8fdd16b548d2a4",
+    "semantic_hash": "602e6d143b5ac01a3a8fdd16b548d2a4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils_inputs_outputs.js": {
+    "mtime": 1781295104.3913698,
+    "ast_hash": "2d768feebeb9e1284653dd95dd1a842c",
+    "semantic_hash": "2d768feebeb9e1284653dd95dd1a842c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils_menu.js": {
+    "mtime": 1781295104.3914375,
+    "ast_hash": "815f025ff9da620d1231d16e189f81a6",
+    "semantic_hash": "815f025ff9da620d1231d16e189f81a6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/comfyui/utils_widgets.js": {
+    "mtime": 1781295104.3915572,
+    "ast_hash": "efa190b72413fddb418844e54dfdc4c0",
+    "semantic_hash": "efa190b72413fddb418844e54dfdc4c0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/comfyui_shim.js": {
+    "mtime": 1781295104.391665,
+    "ast_hash": "3fe16ef8caac333361402119ceb63882",
+    "semantic_hash": "3fe16ef8caac333361402119ceb63882"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/comfyui_shim_pnginfo.js": {
+    "mtime": 1781295104.3917532,
+    "ast_hash": "9e2d88c1db469049a779daf424f9abeb",
+    "semantic_hash": "9e2d88c1db469049a779daf424f9abeb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/components/base_custom_element.js": {
+    "mtime": 1781295104.3919394,
+    "ast_hash": "f51deaa0a61aefee78a5e5a0d83c508d",
+    "semantic_hash": "f51deaa0a61aefee78a5e5a0d83c508d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/dialog.js": {
+    "mtime": 1781295104.3926747,
+    "ast_hash": "605e393c85928f3b4b823c5ee554a165",
+    "semantic_hash": "605e393c85928f3b4b823c5ee554a165"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/link_fixer.js": {
+    "mtime": 1781295104.392751,
+    "ast_hash": "5e03c7004e72ce22bdf1a4bd815c974c",
+    "semantic_hash": "5e03c7004e72ce22bdf1a4bd815c974c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/media/svgs.js": {
+    "mtime": 1781295104.393072,
+    "ast_hash": "3b7e4e1d22480999e5005d0a787596bf",
+    "semantic_hash": "3b7e4e1d22480999e5005d0a787596bf"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/menu.js": {
+    "mtime": 1781295104.3932219,
+    "ast_hash": "317ffe51733d8144e513d67e513de7b4",
+    "semantic_hash": "317ffe51733d8144e513d67e513de7b4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/model_info_service.js": {
+    "mtime": 1781295104.3938203,
+    "ast_hash": "431ba6276593e93183f4d7f95ce4fd91",
+    "semantic_hash": "431ba6276593e93183f4d7f95ce4fd91"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/progress_bar.js": {
+    "mtime": 1781295104.3939476,
+    "ast_hash": "de8577ee546aab9a7d7b963bdf7fa45f",
+    "semantic_hash": "de8577ee546aab9a7d7b963bdf7fa45f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/prompt_service.js": {
+    "mtime": 1781295104.39405,
+    "ast_hash": "0132f6bee154427f3f192c469ae26e58",
+    "semantic_hash": "0132f6bee154427f3f192c469ae26e58"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/py_parser.js": {
+    "mtime": 1781295104.39417,
+    "ast_hash": "29bec0816bc228a04f6fc83292718f3c",
+    "semantic_hash": "29bec0816bc228a04f6fc83292718f3c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/rgthree_api.js": {
+    "mtime": 1781295104.3943186,
+    "ast_hash": "5abd8bd93e094b795106af02fbe9377c",
+    "semantic_hash": "5abd8bd93e094b795106af02fbe9377c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/shared_utils.js": {
+    "mtime": 1781295104.3944612,
+    "ast_hash": "8a837a5ca9c816617b5aa94e604b4591",
+    "semantic_hash": "8a837a5ca9c816617b5aa94e604b4591"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/utils_dom.js": {
+    "mtime": 1781295104.3946478,
+    "ast_hash": "668692a0146d4199e2664f25eeff2a40",
+    "semantic_hash": "668692a0146d4199e2664f25eeff2a40"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/utils_templates.js": {
+    "mtime": 1781295104.3948224,
+    "ast_hash": "58bc0b617a4eba0475c89cc96bbf4e18",
+    "semantic_hash": "58bc0b617a4eba0475c89cc96bbf4e18"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/utils_workflow.js": {
+    "mtime": 1781295104.3948998,
+    "ast_hash": "e84e42a0b87669441f9038a4eaecbb48",
+    "semantic_hash": "e84e42a0b87669441f9038a4eaecbb48"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/lib/tree-sitter.js": {
+    "mtime": 1781295104.3957202,
+    "ast_hash": "e631fd871a0194bcc56798e94b5af6ed",
+    "semantic_hash": "e631fd871a0194bcc56798e94b5af6ed"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/link_fixer/link_page.js": {
+    "mtime": 1781295104.3967426,
+    "ast_hash": "c000165513c724aad9dcd7939644b466",
+    "semantic_hash": "c000165513c724aad9dcd7939644b466"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/models/components/model-info-card.js": {
+    "mtime": 1781295104.397049,
+    "ast_hash": "122ae68e3b863ccf68504148dd1e379a",
+    "semantic_hash": "122ae68e3b863ccf68504148dd1e379a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/models/models_info_page.js": {
+    "mtime": 1781295104.3972726,
+    "ast_hash": "cecd6344c41c965defe86c8e78f3a162",
+    "semantic_hash": "cecd6344c41c965defe86c8e78f3a162"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/websocket_image_save.py": {
+    "mtime": 1780866389.2510731,
+    "ast_hash": "e94f9925c234daeca300a1a9bb6c6848",
+    "semantic_hash": "e94f9925c234daeca300a1a9bb6c6848"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/.github/workflows/publish.yml": {
+    "mtime": 1781295104.8854203,
+    "ast_hash": "3b36b2f096c514e6cbe06bfccdd8b6b5",
+    "semantic_hash": "3b36b2f096c514e6cbe06bfccdd8b6b5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/README.md": {
+    "mtime": 1781295104.8856843,
+    "ast_hash": "31cfe48ca24526a4eb64b3fe5dd452b0",
+    "semantic_hash": "31cfe48ca24526a4eb64b3fe5dd452b0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/requirements.txt": {
+    "mtime": 1781295104.8923593,
+    "ast_hash": "056d6e2e5be7b7ad838231ba60876728",
+    "semantic_hash": "056d6e2e5be7b7ad838231ba60876728"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/.github/workflows/publish-to-pypi.yml": {
+    "mtime": 1781295103.771013,
+    "ast_hash": "cdc0e0bf7ba7b107a4fb1b91d21a1486",
+    "semantic_hash": "cdc0e0bf7ba7b107a4fb1b91d21a1486"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/.github/workflows/publish.yml": {
+    "mtime": 1781295103.7710729,
+    "ast_hash": "dc0235fb6cde1f3188d4c646934a3ddb",
+    "semantic_hash": "dc0235fb6cde1f3188d4c646934a3ddb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/.github/workflows/ruff.yml": {
+    "mtime": 1781295103.7711236,
+    "ast_hash": "73a907e7153cfe06549506bb1aed2df6",
+    "semantic_hash": "73a907e7153cfe06549506bb1aed2df6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/LICENSE.txt": {
+    "mtime": 1781295103.7712743,
+    "ast_hash": "1ebbd3e34237af26da5dc08a4e440464",
+    "semantic_hash": "1ebbd3e34237af26da5dc08a4e440464"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/README.md": {
+    "mtime": 1781295103.7713878,
+    "ast_hash": "79386a22edc612127efe820c1ebf252f",
+    "semantic_hash": "79386a22edc612127efe820c1ebf252f"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/docs/README.md": {
+    "mtime": 1781295103.775171,
+    "ast_hash": "56123f294728a65497374766b7e2d1ab",
+    "semantic_hash": "56123f294728a65497374766b7e2d1ab"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/docs/en/cm-cli.md": {
+    "mtime": 1781295103.7753527,
+    "ast_hash": "b79c5a6716cbe6c2324d32616942b838",
+    "semantic_hash": "b79c5a6716cbe6c2324d32616942b838"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/docs/en/use_aria2.md": {
+    "mtime": 1781295103.7754173,
+    "ast_hash": "a5739c35303a2c3a95e37f46fa35f07d",
+    "semantic_hash": "a5739c35303a2c3a95e37f46fa35f07d"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/docs/en/v3.38-userdata-security-migration.md": {
+    "mtime": 1781295103.7755327,
+    "ast_hash": "dbdece5b34d0812391f94ac682446b4c",
+    "semantic_hash": "dbdece5b34d0812391f94ac682446b4c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/docs/ko/cm-cli.md": {
+    "mtime": 1781295103.7758014,
+    "ast_hash": "df78c1fc8b265c8a6ac9a981750dd1be",
+    "semantic_hash": "df78c1fc8b265c8a6ac9a981750dd1be"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/glob/README.md": {
+    "mtime": 1781295103.7792451,
+    "ast_hash": "c328df11793950db9a09530d35fe3727",
+    "semantic_hash": "c328df11793950db9a09530d35fe3727"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/js/README.md": {
+    "mtime": 1781295103.780828,
+    "ast_hash": "4a7b4c680407e893b26810ee49180a16",
+    "semantic_hash": "4a7b4c680407e893b26810ee49180a16"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/node_db/README.md": {
+    "mtime": 1781295103.7837887,
+    "ast_hash": "9ccea3e302db30bbb98cd0181e59f648",
+    "semantic_hash": "9ccea3e302db30bbb98cd0181e59f648"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/openapi.yaml": {
+    "mtime": 1781295103.7950845,
+    "ast_hash": "8fdec7256af9c91e4c248a6423299cfd",
+    "semantic_hash": "8fdec7256af9c91e4c248a6423299cfd"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-Manager/requirements.txt": {
+    "mtime": 1781295103.795466,
+    "ast_hash": "3dd688e6c4eaded5111c339e84f1b5f0",
+    "semantic_hash": "3dd688e6c4eaded5111c339e84f1b5f0"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/.github/workflows/publish.yml": {
+    "mtime": 1781295105.3011215,
+    "ast_hash": "87991bf10e14df61e4001e58d21d3fd5",
+    "semantic_hash": "87991bf10e14df61e4001e58d21d3fd5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/README.md": {
+    "mtime": 1781295105.30139,
+    "ast_hash": "7518edad0622ea044bfdfa110ce14278",
+    "semantic_hash": "7518edad0622ea044bfdfa110ce14278"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/fonts/put_font_files_here.txt": {
+    "mtime": 1781295105.3022504,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/luts/put_luts_files_here.txt": {
+    "mtime": 1781295105.3029513,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI_essentials/requirements.txt": {
+    "mtime": 1781295105.3035264,
+    "ast_hash": "48fa2a7a077c70ea6658b909058934a5",
+    "semantic_hash": "48fa2a7a077c70ea6658b909058934a5"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/HANDOFF.md": {
+    "mtime": 1780896987.4566278,
+    "ast_hash": "b0eccafd32d51633824ab60e726d8628",
+    "semantic_hash": "b0eccafd32d51633824ab60e726d8628"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/README.md": {
+    "mtime": 1780876354.276904,
+    "ast_hash": "c420461913945e3e8a2bc4141ac59fbb",
+    "semantic_hash": "c420461913945e3e8a2bc4141ac59fbb"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/guide.html": {
+    "mtime": 1780983395.717856,
+    "ast_hash": "ddb8cd48a0b0662b2fde25dc88f416be",
+    "semantic_hash": "ddb8cd48a0b0662b2fde25dc88f416be"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/.github/workflows/publish_comfy_registry_action.yml": {
+    "mtime": 1781295104.3611298,
+    "ast_hash": "e1b46e8c19ce874cea894cba58311dbd",
+    "semantic_hash": "e1b46e8c19ce874cea894cba58311dbd"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/README.md": {
+    "mtime": 1781295104.36159,
+    "ast_hash": "b4773e5c5d11dc47c132ebacab17f480",
+    "semantic_hash": "b4773e5c5d11dc47c132ebacab17f480"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/requirements.txt": {
+    "mtime": 1781295104.3732123,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/link_fixer/index.html": {
+    "mtime": 1781295104.3840103,
+    "ast_hash": "235b078ebe5646133b9d9c2cbb009763",
+    "semantic_hash": "235b078ebe5646133b9d9c2cbb009763"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/models/components/model-info-card.html": {
+    "mtime": 1781295104.3842213,
+    "ast_hash": "172a78b3ad0fda50d5d2727ad2626276",
+    "semantic_hash": "172a78b3ad0fda50d5d2727ad2626276"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/models/index.html": {
+    "mtime": 1781295104.3844032,
+    "ast_hash": "cd0a5935bd8520ccd34da78456a2f38a",
+    "semantic_hash": "cd0a5935bd8520ccd34da78456a2f38a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/scripts_comfy/README.md": {
+    "mtime": 1781295104.3847082,
+    "ast_hash": "d31f056ed2a9f6c8018391cc5b551de2",
+    "semantic_hash": "d31f056ed2a9f6c8018391cc5b551de2"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/link_fixer/index.html": {
+    "mtime": 1781295104.3966165,
+    "ast_hash": "235b078ebe5646133b9d9c2cbb009763",
+    "semantic_hash": "235b078ebe5646133b9d9c2cbb009763"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/models/components/model-info-card.html": {
+    "mtime": 1781295104.3969905,
+    "ast_hash": "172a78b3ad0fda50d5d2727ad2626276",
+    "semantic_hash": "172a78b3ad0fda50d5d2727ad2626276"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/models/index.html": {
+    "mtime": 1781295104.3971167,
+    "ast_hash": "cd0a5935bd8520ccd34da78456a2f38a",
+    "semantic_hash": "cd0a5935bd8520ccd34da78456a2f38a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/docs/images/2024-04-03_20_49_29-ComfyUI.png": {
+    "mtime": 1781295104.8863368,
+    "ast_hash": "fbcc6fb80e3825a0e2ebc274e8d1ccd4",
+    "semantic_hash": "fbcc6fb80e3825a0e2ebc274e8d1ccd4"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/docs/images/319121566-05f66385-7568-4b1f-8bbc-11053660b02f.png": {
+    "mtime": 1781295104.8867824,
+    "ast_hash": "14c7861037be86409433698284272485",
+    "semantic_hash": "14c7861037be86409433698284272485"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/ComfyUI-KJNodes/docs/images/319121636-706b5081-9120-4a29-bd76-901691ada688.png": {
+    "mtime": 1781295104.8869977,
+    "ast_hash": "f9fb34a4a14562d163eee456f260e0a8",
+    "semantic_hash": "f9fb34a4a14562d163eee456f260e0a8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/apple_10steps.png": {
+    "mtime": 1780946081.9300976,
+    "ast_hash": "e2193d9edaea047839714a4f7933281b",
+    "semantic_hash": "e2193d9edaea047839714a4f7933281b"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/apple_14steps.png": {
+    "mtime": 1780946081.9332993,
+    "ast_hash": "3564863964e06b507df2c6c8a96e0568",
+    "semantic_hash": "3564863964e06b507df2c6c8a96e0568"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/apple_6steps.png": {
+    "mtime": 1780946081.9262607,
+    "ast_hash": "9ff3eea2b9c7b69bcf0b7d9489d81a98",
+    "semantic_hash": "9ff3eea2b9c7b69bcf0b7d9489d81a98"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/apple_i2i_watercolor.png": {
+    "mtime": 1780946081.9409418,
+    "ast_hash": "75c9f1ea39a0de6c14c079272e5398f8",
+    "semantic_hash": "75c9f1ea39a0de6c14c079272e5398f8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/apple_pathC.png": {
+    "mtime": 1780946081.9442992,
+    "ast_hash": "9aaaacd417f9d927f512f8914f80e44e",
+    "semantic_hash": "9aaaacd417f9d927f512f8914f80e44e"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/f1_apple_20steps.png": {
+    "mtime": 1780946081.9219272,
+    "ast_hash": "4dc2b69c013e8101aa6a16bf0349ce4a",
+    "semantic_hash": "4dc2b69c013e8101aa6a16bf0349ce4a"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/comfyui_ideogram4_prompt/docs/images/mountain_20steps.png": {
+    "mtime": 1780946081.9367573,
+    "ast_hash": "4c8e24c2f648826b65f0e948db87a03c",
+    "semantic_hash": "4c8e24c2f648826b65f0e948db87a03c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_advanced.png": {
+    "mtime": 1781295104.3628633,
+    "ast_hash": "f1e03bbaefa960230636a7fb1b56f663",
+    "semantic_hash": "f1e03bbaefa960230636a7fb1b56f663"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_advanced_metadata.png": {
+    "mtime": 1781295104.3636389,
+    "ast_hash": "9baf010b750558673c4ab7d7ba9d02ed",
+    "semantic_hash": "9baf010b750558673c4ab7d7ba9d02ed"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_context.png": {
+    "mtime": 1781295104.3648875,
+    "ast_hash": "7780d97870d271fe2a178d201cc73d7c",
+    "semantic_hash": "7780d97870d271fe2a178d201cc73d7c"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_context_metadata.png": {
+    "mtime": 1781295104.3687062,
+    "ast_hash": "f89778859e65032d047ab0e28a2488e8",
+    "semantic_hash": "f89778859e65032d047ab0e28a2488e8"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_router.png": {
+    "mtime": 1781295104.368922,
+    "ast_hash": "9eebab3154df10725bb66101ab46a407",
+    "semantic_hash": "9eebab3154df10725bb66101ab46a407"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/docs/rgthree_seed.png": {
+    "mtime": 1781295104.3690715,
+    "ast_hash": "9718bd0d142a484be756bb41ca2f9cf6",
+    "semantic_hash": "9718bd0d142a484be756bb41ca2f9cf6"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/common/media/rgthree.svg": {
+    "mtime": 1781295104.38122,
+    "ast_hash": "ad6c2411be8088a67e6e9903253ff045",
+    "semantic_hash": "ad6c2411be8088a67e6e9903253ff045"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/src_web/link_fixer/icon_file_json.png": {
+    "mtime": 1781295104.3839452,
+    "ast_hash": "1820871cc5926b2f917a9805eef1db66",
+    "semantic_hash": "1820871cc5926b2f917a9805eef1db66"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/common/media/rgthree.svg": {
+    "mtime": 1781295104.3928876,
+    "ast_hash": "ad6c2411be8088a67e6e9903253ff045",
+    "semantic_hash": "ad6c2411be8088a67e6e9903253ff045"
+  },
+  "/Users/nterlace/Apps/ComfyUI/custom_nodes/rgthree-comfy/web/link_fixer/icon_file_json.png": {
+    "mtime": 1781295104.3964722,
+    "ast_hash": "1820871cc5926b2f917a9805eef1db66",
+    "semantic_hash": "1820871cc5926b2f917a9805eef1db66"
+  }
+}

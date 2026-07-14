@@ -1,0 +1,1 @@
+{"nodes": [{"id": "scripts_comfy_api", "label": "api.ts (ComfyApi type declaration shim for scripts/api.js)", "file_type": "code", "source_file": "custom_nodes/rgthree-comfy/src_web/scripts_comfy/api.ts", "source_location": null, "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}
