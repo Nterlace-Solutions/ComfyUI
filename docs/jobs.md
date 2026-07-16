@@ -1,7 +1,7 @@
 # Jobs — unified review & operations
 
 All scheduled/daemon work on this Mac Mini runs as **launchd user agents** in
-`~/Library/LaunchAgents/`. Two live systems, six jobs. Manage them all with one
+`~/Library/LaunchAgents/`. Two live systems, seven jobs. Manage them all with one
 tool: [`scripts/jobctl.sh`](../scripts/jobctl.sh).
 
 > hermes gateway (`ai.hermes.gateway`) is a separate project and out of scope here.
@@ -14,6 +14,7 @@ tool: [`scripts/jobctl.sh`](../scripts/jobctl.sh).
 |---|---|---|---|---|
 | `com.binaryveritas.comfyui-server` | Binary Veritas | **daemon** | RunAtLoad + KeepAlive | `logs/comfyui-server.{err,out}.log` |
 | `com.binaryveritas.ideogram` | Binary Veritas | **periodic** | StartInterval 3600s | `logs/binary_veritas.log`, `logs/launchd.{out,err}.log` |
+| `com.binaryveritas.demotivator` | Demotivator | **periodic** | StartCalendarInterval :30 (hourly, offset from BV) | `logs/demotivator.log`, `logs/demotivator.launchd.{out,err}.log` |
 | `com.binaryveritas.gallery` | Binary Veritas | **reactive** | WatchPaths `output/BinaryVeritas` | `logs/gallery.{out,err}.log` |
 | `com.contentops.bridge-comfyui` | ContentOps | **daemon** | RunAtLoad + KeepAlive | `../ContentOps/logs/bridge-comfyui.{out,err}.log` |
 | `com.contentops.bridge-contentauto` | ContentOps | **daemon** | RunAtLoad + KeepAlive | `../ContentOps/logs/bridge-contentauto.{out,err}.log` |
@@ -140,7 +141,7 @@ next crash/restart, so this only matters if you want space back *right now*.
 ```bash
 scripts/jobctl.sh list
 ```
-All six should read `loaded=yes`. Daemons show a live `pid` and
+All seven should read `loaded=yes`. Daemons show a live `pid` and
 `last-exit=(never exited)`; the periodic/reactive jobs show `pid=-` and
 `last-exit=0` when idle. A numeric non-zero last-exit gets a ⚠ — then
 `jobctl tail <name>` to see why.

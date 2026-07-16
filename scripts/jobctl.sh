@@ -35,6 +35,7 @@ EDITOR_CMD="${EDITOR:-${VISUAL:-vi}}"
 declare -a JOBS=(
   com.binaryveritas.comfyui-server
   com.binaryveritas.ideogram
+  com.binaryveritas.demotivator
   com.binaryveritas.gallery
   com.contentops.bridge-comfyui
   com.contentops.bridge-contentauto
@@ -47,6 +48,8 @@ logs_for() {
       echo "${COMFY_DIR}/logs/comfyui-server.err.log ${COMFY_DIR}/logs/comfyui-server.out.log" ;;
     com.binaryveritas.ideogram)
       echo "${COMFY_DIR}/logs/binary_veritas.log ${COMFY_DIR}/logs/launchd.out.log ${COMFY_DIR}/logs/launchd.err.log" ;;
+    com.binaryveritas.demotivator)
+      echo "${COMFY_DIR}/logs/demotivator.log ${COMFY_DIR}/logs/demotivator.launchd.out.log ${COMFY_DIR}/logs/demotivator.launchd.err.log" ;;
     com.binaryveritas.gallery)
       echo "${COMFY_DIR}/logs/gallery.out.log ${COMFY_DIR}/logs/gallery.err.log" ;;
     com.contentops.bridge-comfyui)
@@ -140,7 +143,7 @@ cmd_run() {
 }
 
 cmd_reload() {
-  local label; label="$(resolve "$1")" plist
+  local label plist; label="$(resolve "$1")"
   plist="$(plist_for "$label")"
   [[ -f "$plist" ]] || die "plist not found: $plist"
   launchctl bootout "${DOMAIN}/${label}" 2>/dev/null || true
@@ -149,7 +152,7 @@ cmd_reload() {
 }
 
 cmd_edit() {
-  local label; label="$(resolve "$1")" plist
+  local label plist; label="$(resolve "$1")"
   plist="$(plist_for "$label")"
   [[ -f "$plist" ]] || die "plist not found: $plist"
   "$EDITOR_CMD" "$plist"
@@ -167,7 +170,7 @@ cmd_stop() {
 }
 
 cmd_start() {
-  local label; label="$(resolve "$1")" plist
+  local label plist; label="$(resolve "$1")"
   plist="$(plist_for "$label")"
   [[ -f "$plist" ]] || die "plist not found: $plist"
   launchctl bootstrap "${DOMAIN}" "$plist"
