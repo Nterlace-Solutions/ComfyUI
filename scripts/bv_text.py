@@ -50,7 +50,7 @@ MOOD_FONTS = {
         "author_color": GOLD,
         "tracking": 4,       # elegant spacious tracking
         "quote_size_frac": 0.058,
-        "author_size_frac": 0.028,
+        "author_size_frac": 0.032,
         "line_spacing": 1.45,
         "italic_author": False,
     },
@@ -70,7 +70,7 @@ MOOD_FONTS = {
         "author_color": BOLD_WHITE,
         "tracking": 2,       # clean, modern spacing
         "quote_size_frac": 0.055,
-        "author_size_frac": 0.027,
+        "author_size_frac": 0.031,
         "line_spacing": 1.35,
         "italic_author": False,
     },
@@ -91,7 +91,7 @@ MOOD_FONTS = {
         "author_color": MUTED_GOLD,
         "tracking": 3,       # airy, graceful
         "quote_size_frac": 0.050,  # slightly smaller — scripts are wide
-        "author_size_frac": 0.026,
+        "author_size_frac": 0.030,
         "line_spacing": 1.55,
         "italic_author": True,
     },
@@ -113,7 +113,7 @@ MOOD_FONTS = {
         "author_color": WARM_GOLD,
         "tracking": 2,
         "quote_size_frac": 0.054,
-        "author_size_frac": 0.028,
+        "author_size_frac": 0.032,
         "line_spacing": 1.40,
         "italic_author": True,
     },
@@ -132,7 +132,7 @@ QUOTE_SCRIPT_FONTS = [
     ("/System/Library/Fonts/Supplemental/SignPainter.ttc", "SignPainter"),
     ("/System/Library/Fonts/Supplemental/Brush Script.ttf", "Brush Script"),
 ]
-QUOTE_SIZE_FRAC = 0.055     # scripts read well a touch larger; shrink loop caps overflow
+QUOTE_SIZE_FRAC = 0.061     # scripts read well a touch larger; shrink loop caps overflow
 QUOTE_TRACKING = 1          # minimal — preserve the cursive letter joins
 QUOTE_LINE_SPACING = 1.5    # scripts have tall ascenders/descenders
 
@@ -261,11 +261,6 @@ def render_quote(image_path, quote, source, mood="inspirational"):
         block_y = (upper_third_bottom - total_block_h) // 2
         block_y = max(int(H * 0.06), block_y)
 
-        # Light per-glyph stroke — a thin dark keyline keeps the cursive readable
-        # on light scenes without clogging the letter joins.
-        quote_stroke = max(2, quote_font_size // 32)
-        author_stroke = max(1, author_font_size // 16)
-
         # --- Draw quote lines with tracking ---
         for i, line in enumerate(lines):
             lw = _tracked_width(draw, line, quote_font, quote_tracking)
@@ -273,16 +268,16 @@ def render_quote(image_path, quote, source, mood="inspirational"):
             ly = block_y + i * line_h
             # Soft shadow for depth
             _draw_tracked(draw, (lx + 2, ly + 2), line, quote_font,
-                          (0, 0, 0, 150), quote_tracking)
-            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, quote_tracking,
-                          stroke_width=quote_stroke, stroke_fill=(0, 0, 0, 205))
+                          (0, 0, 0, 170), quote_tracking)
+            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, quote_tracking)
 
         # --- Draw author ---
         ax = (W - author_w) // 2
         ay = block_y + quote_block_h + gap
+        _draw_tracked(draw, (ax + 1, ay + 1), author_text, author_font,
+                      (0, 0, 0, 150), author_tracking)
         _draw_tracked(draw, (ax, ay), author_text, author_font,
-                      cfg["author_color"], author_tracking,
-                      stroke_width=author_stroke, stroke_fill=(0, 0, 0, 195))
+                      cfg["author_color"], author_tracking)
 
         base.convert("RGB").save(image_path, pnginfo=meta)
         return True

@@ -37,8 +37,8 @@ MOOD_FONTS = {
         "sub_color": MUTED,
         "title_track": 10,
         "sub_track": 2,
-        "title_size_frac": 0.115,
-        "sub_size_frac": 0.031,
+        "title_size_frac": 0.123,
+        "sub_size_frac": 0.035,
         "sub_line_spacing": 1.32,
     },
     "cinematic": {
@@ -54,8 +54,8 @@ MOOD_FONTS = {
         "sub_color": WHITE,
         "title_track": 12,
         "sub_track": 2,
-        "title_size_frac": 0.110,
-        "sub_size_frac": 0.030,
+        "title_size_frac": 0.118,
+        "sub_size_frac": 0.034,
         "sub_line_spacing": 1.35,
     },
     "vintage": {
@@ -71,8 +71,8 @@ MOOD_FONTS = {
         "sub_color": (222, 205, 170, 240),
         "title_track": 9,
         "sub_track": 2,
-        "title_size_frac": 0.108,
-        "sub_size_frac": 0.031,
+        "title_size_frac": 0.116,
+        "sub_size_frac": 0.035,
         "sub_line_spacing": 1.34,
     },
     "stark": {
@@ -88,8 +88,8 @@ MOOD_FONTS = {
         "sub_color": MUTED,
         "title_track": 14,
         "sub_track": 2,
-        "title_size_frac": 0.100,
-        "sub_size_frac": 0.030,
+        "title_size_frac": 0.108,
+        "sub_size_frac": 0.034,
         "sub_line_spacing": 1.32,
     },
 }
@@ -198,19 +198,13 @@ def render_demotivator(image_path, title, subtitle, mood="classic"):
         block_y = (upper_bottom - total_h) // 2
         block_y = max(int(H * 0.05), block_y)
 
-        # Stroke widths scale with type size so letters keep a crisp dark keyline
-        # and stay legible over any background, light or dark.
-        title_stroke = max(3, title_size // 18)
-        sub_stroke = max(2, sub_size // 12)
-
-        # Draw title lines (soft drop shadow for depth + dark outline for contrast)
+        # Draw title lines (soft drop shadow for depth)
         y = block_y
         for line in title_lines:
             lw = _tracked_width(draw, line, title_font, title_track)
             lx = (W - lw) // 2
-            _draw_tracked(draw, (lx + 3, y + 3), line, title_font, (0, 0, 0, 150), title_track)
-            _draw_tracked(draw, (lx, y), line, title_font, BOLD_WHITE, title_track,
-                          stroke_width=title_stroke, stroke_fill=(0, 0, 0, 235))
+            _draw_tracked(draw, (lx + 3, y + 3), line, title_font, (0, 0, 0, 180), title_track)
+            _draw_tracked(draw, (lx, y), line, title_font, BOLD_WHITE, title_track)
             y += title_line_h
 
         # Draw subtitle lines
@@ -218,8 +212,8 @@ def render_demotivator(image_path, title, subtitle, mood="classic"):
         for line in sub_lines:
             lw = _tracked_width(draw, line, sub_font, sub_track)
             lx = (W - lw) // 2
-            _draw_tracked(draw, (lx, y), line, sub_font, cfg["sub_color"], sub_track,
-                          stroke_width=sub_stroke, stroke_fill=(0, 0, 0, 215))
+            _draw_tracked(draw, (lx + 1, y + 1), line, sub_font, (0, 0, 0, 170), sub_track)
+            _draw_tracked(draw, (lx, y), line, sub_font, cfg["sub_color"], sub_track)
             y += sub_line_h
 
         base.convert("RGB").save(image_path, pnginfo=meta)
