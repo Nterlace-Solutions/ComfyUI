@@ -154,11 +154,12 @@ def _choose_script_path(candidates):
     return random.choice(existing) if existing else None
 
 
-def _draw_tracked(draw, xy, text, font, fill, tracking):
+def _draw_tracked(draw, xy, text, font, fill, tracking, stroke_width=0, stroke_fill=None):
     """Draw text with letter-spacing (tracking). Returns total width drawn."""
     x, y = xy
     for ch in text:
-        draw.text((x, y), ch, font=font, fill=fill)
+        draw.text((x, y), ch, font=font, fill=fill,
+                  stroke_width=stroke_width, stroke_fill=stroke_fill)
         w = draw.textlength(ch, font=font)
         x += w + tracking
     return x - xy[0] - tracking
@@ -205,10 +206,10 @@ def render_quote(image_path, quote, source, mood="inspirational"):
         # --- Create a subtle top scrim for text legibility ---
         scrim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(scrim)
-        scrim_h = int(H * 0.42)
+        scrim_h = int(H * 0.44)
         for y in range(scrim_h):
             t = y / scrim_h
-            alpha = int(95 * (1 - t * t))
+            alpha = int(130 * (1 - t * t))
             sd.line([(0, y), (W, y)], fill=(0, 0, 0, alpha))
         base = Image.alpha_composite(base, scrim)
 
@@ -260,6 +261,11 @@ def render_quote(image_path, quote, source, mood="inspirational"):
         block_y = (upper_third_bottom - total_block_h) // 2
         block_y = max(int(H * 0.06), block_y)
 
+        # Light per-glyph stroke — a thin dark keyline keeps the cursive readable
+        # on light scenes without clogging the letter joins.
+        quote_stroke = max(2, quote_font_size // 32)
+        author_stroke = max(1, author_font_size // 16)
+
         # --- Draw quote lines with tracking ---
         for i, line in enumerate(lines):
             lw = _tracked_width(draw, line, quote_font, quote_tracking)
@@ -267,16 +273,16 @@ def render_quote(image_path, quote, source, mood="inspirational"):
             ly = block_y + i * line_h
             # Soft shadow for depth
             _draw_tracked(draw, (lx + 2, ly + 2), line, quote_font,
-                          (0, 0, 0, 170), quote_tracking)
-            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, quote_tracking)
+                          (0, 0, 0, 150), quote_tracking)
+            _draw_tracked(draw, (lx, ly), line, quote_font, WHITE, quote_tracking,
+                          stroke_width=quote_stroke, stroke_fill=(0, 0, 0, 205))
 
         # --- Draw author ---
         ax = (W - author_w) // 2
         ay = block_y + quote_block_h + gap
-        _draw_tracked(draw, (ax + 1, ay + 1), author_text, author_font,
-                      (0, 0, 0, 150), author_tracking)
         _draw_tracked(draw, (ax, ay), author_text, author_font,
-                      cfg["author_color"], author_tracking)
+                      cfg["author_color"], author_tracking,
+                      stroke_width=author_stroke, stroke_fill=(0, 0, 0, 195))
 
         base.convert("RGB").save(image_path, pnginfo=meta)
         return True
