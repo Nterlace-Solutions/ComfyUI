@@ -37,8 +37,8 @@ MOOD_FONTS = {
         "sub_color": MUTED,
         "title_track": 10,
         "sub_track": 2,
-        "title_size_frac": 0.123,
-        "sub_size_frac": 0.035,
+        "title_size_frac": 0.130,
+        "sub_size_frac": 0.039,
         "sub_line_spacing": 1.32,
     },
     "cinematic": {
@@ -54,8 +54,8 @@ MOOD_FONTS = {
         "sub_color": WHITE,
         "title_track": 12,
         "sub_track": 2,
-        "title_size_frac": 0.118,
-        "sub_size_frac": 0.034,
+        "title_size_frac": 0.125,
+        "sub_size_frac": 0.038,
         "sub_line_spacing": 1.35,
     },
     "vintage": {
@@ -71,8 +71,8 @@ MOOD_FONTS = {
         "sub_color": (222, 205, 170, 240),
         "title_track": 9,
         "sub_track": 2,
-        "title_size_frac": 0.116,
-        "sub_size_frac": 0.035,
+        "title_size_frac": 0.123,
+        "sub_size_frac": 0.039,
         "sub_line_spacing": 1.34,
     },
     "stark": {
@@ -88,8 +88,8 @@ MOOD_FONTS = {
         "sub_color": MUTED,
         "title_track": 14,
         "sub_track": 2,
-        "title_size_frac": 0.108,
-        "sub_size_frac": 0.034,
+        "title_size_frac": 0.115,
+        "sub_size_frac": 0.038,
         "sub_line_spacing": 1.32,
     },
 }
@@ -156,10 +156,10 @@ def render_demotivator(image_path, title, subtitle, mood="classic"):
         # --- Top scrim for legibility ---
         scrim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(scrim)
-        scrim_h = int(H * 0.46)
+        scrim_h = int(H * 0.44)
         for y in range(scrim_h):
             t = y / scrim_h
-            alpha = int(150 * (1 - t * t))
+            alpha = int(120 * (1 - t * t))
             sd.line([(0, y), (W, y)], fill=(0, 0, 0, alpha))
         base = Image.alpha_composite(base, scrim)
         draw = ImageDraw.Draw(base)
@@ -203,7 +203,7 @@ def render_demotivator(image_path, title, subtitle, mood="classic"):
         for line in title_lines:
             lw = _tracked_width(draw, line, title_font, title_track)
             lx = (W - lw) // 2
-            _draw_tracked(draw, (lx + 3, y + 3), line, title_font, (0, 0, 0, 180), title_track)
+            _draw_tracked(draw, (lx + 2, y + 2), line, title_font, (0, 0, 0, 190), title_track)
             _draw_tracked(draw, (lx, y), line, title_font, BOLD_WHITE, title_track)
             y += title_line_h
 
@@ -212,7 +212,7 @@ def render_demotivator(image_path, title, subtitle, mood="classic"):
         for line in sub_lines:
             lw = _tracked_width(draw, line, sub_font, sub_track)
             lx = (W - lw) // 2
-            _draw_tracked(draw, (lx + 1, y + 1), line, sub_font, (0, 0, 0, 170), sub_track)
+            _draw_tracked(draw, (lx + 1, y + 1), line, sub_font, (0, 0, 0, 160), sub_track)
             _draw_tracked(draw, (lx, y), line, sub_font, cfg["sub_color"], sub_track)
             y += sub_line_h
 

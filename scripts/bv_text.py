@@ -50,7 +50,7 @@ MOOD_FONTS = {
         "author_color": GOLD,
         "tracking": 4,       # elegant spacious tracking
         "quote_size_frac": 0.058,
-        "author_size_frac": 0.032,
+        "author_size_frac": 0.036,
         "line_spacing": 1.45,
         "italic_author": False,
     },
@@ -70,7 +70,7 @@ MOOD_FONTS = {
         "author_color": BOLD_WHITE,
         "tracking": 2,       # clean, modern spacing
         "quote_size_frac": 0.055,
-        "author_size_frac": 0.031,
+        "author_size_frac": 0.035,
         "line_spacing": 1.35,
         "italic_author": False,
     },
@@ -91,7 +91,7 @@ MOOD_FONTS = {
         "author_color": MUTED_GOLD,
         "tracking": 3,       # airy, graceful
         "quote_size_frac": 0.050,  # slightly smaller — scripts are wide
-        "author_size_frac": 0.030,
+        "author_size_frac": 0.034,
         "line_spacing": 1.55,
         "italic_author": True,
     },
@@ -113,7 +113,7 @@ MOOD_FONTS = {
         "author_color": WARM_GOLD,
         "tracking": 2,
         "quote_size_frac": 0.054,
-        "author_size_frac": 0.032,
+        "author_size_frac": 0.036,
         "line_spacing": 1.40,
         "italic_author": True,
     },
@@ -132,7 +132,7 @@ QUOTE_SCRIPT_FONTS = [
     ("/System/Library/Fonts/Supplemental/SignPainter.ttc", "SignPainter"),
     ("/System/Library/Fonts/Supplemental/Brush Script.ttf", "Brush Script"),
 ]
-QUOTE_SIZE_FRAC = 0.061     # scripts read well a touch larger; shrink loop caps overflow
+QUOTE_SIZE_FRAC = 0.067     # scripts read well a touch larger; shrink loop caps overflow
 QUOTE_TRACKING = 1          # minimal — preserve the cursive letter joins
 QUOTE_LINE_SPACING = 1.5    # scripts have tall ascenders/descenders
 
@@ -206,10 +206,10 @@ def render_quote(image_path, quote, source, mood="inspirational"):
         # --- Create a subtle top scrim for text legibility ---
         scrim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(scrim)
-        scrim_h = int(H * 0.44)
+        scrim_h = int(H * 0.42)
         for y in range(scrim_h):
             t = y / scrim_h
-            alpha = int(130 * (1 - t * t))
+            alpha = int(95 * (1 - t * t))
             sd.line([(0, y), (W, y)], fill=(0, 0, 0, alpha))
         base = Image.alpha_composite(base, scrim)
 
