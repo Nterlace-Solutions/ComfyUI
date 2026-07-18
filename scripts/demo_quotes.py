@@ -1,25 +1,177 @@
 #!/usr/bin/env python3
-"""Curated demotivational pairs for the Demotivator poster series.
+"""Combinatorial demotivational generator for the Demotivator poster series.
 
-Each entry is (TITLE, SUBTITLE, SCENE_SUBJECT):
+Every poster is (TITLE, SUBTITLE, SCENE_SUBJECT):
   - TITLE      : the big all-caps word (e.g. "ELITISM").
   - SUBTITLE   : the smaller sarcastic anti-motivational line underneath.
   - SCENE_SUBJECT : the literal subject gemma should render SINCERELY and epically
     (the irony lives in the caption, never in the image).
 
-Original wording — kept short so the overlay reads clean. Keep every scene subject
-wholesome and safe-for-work so the Ideogram safety filter never trips. Edit freely.
+The algorithm is a slot machine:
+
+    SUBTITLE = OPENER + ACT + TWIST + "."
+    SCENE    = SCENE_BASE + " " + SCENE_MOOD
+    POSTER   = TITLE x SUBTITLE x SCENE
+
+Every bank is written so ANY combination parses: openers all end in "of"/"for"
+(so a gerund follows), acts are all gerund phrases, twists all attach cleanly
+after a gerund phrase, scene bases carry no time-of-day/light words (the mood
+supplies those). The full cross-product is enumerated in pseudo-random order by
+feeding a persisted counter through a Feistel permutation of the space — no
+combination repeats until all of them have been used.
+
+Every 8th pick returns one of the hand-written classics in CLASSIC_PAIRS so the
+original fully-curated lines stay in rotation.
+
+Keep every scene subject wholesome and safe-for-work so the Ideogram safety
+filter never trips. Edit the banks freely — sizes are recomputed on import.
 """
 import json
+import math
 import random
 from pathlib import Path
 
-# Persisted shuffle-bag so the half-hourly launchd job (a fresh process each run)
-# cycles through every pair before any repeat.
+# Persisted counter so the half-hourly launchd job (a fresh process each run)
+# walks the combination space without repeats.
 _BAG_STATE = Path(__file__).resolve().parent.parent / "logs" / "demo_quote_bag.json"
 
-# (title, subtitle, scene_subject)
-PAIRS = [
+TITLES = [
+    "ELITISM", "AMBITION", "MEDIOCRITY", "POTENTIAL", "PERSISTENCE",
+    "TEAMWORK", "DREAMS", "LEADERSHIP", "PATIENCE", "SUCCESS",
+    "OPPORTUNITY", "WISDOM", "MOTIVATION", "INDIVIDUALITY", "PROGRESS",
+    "CONFIDENCE", "DEDICATION", "VISION", "HOPE", "EXCELLENCE",
+    "BALANCE", "GROWTH", "FOCUS", "TRADITION", "INNOVATION",
+    "LEGACY", "COMMITMENT", "PLANNING", "CURIOSITY", "GRATITUDE",
+    "DISCIPLINE", "ACHIEVEMENT", "PASSION", "RESILIENCE", "SIMPLICITY",
+    "DESTINY", "SYNERGY", "STRATEGY", "EFFORT", "LOYALTY",
+    "HUMILITY", "OPTIMISM", "INSPIRATION", "ADAPTABILITY", "INTEGRITY",
+    "EFFICIENCY", "COURAGE", "CONSISTENCY",
+]
+
+# Each opener must end so that a gerund phrase can follow ("...of", "...for").
+OPENERS = [
+    "The art of",
+    "The proud tradition of",
+    "The lifelong discipline of",
+    "The delicate science of",
+    "The time-honored ritual of",
+    "The quiet dignity of",
+    "The bold strategy of",
+    "The team-building exercise of",
+    "The career-defining habit of",
+    "The ancient practice of",
+    "The management-approved technique of",
+    "Your remarkable gift for",
+]
+
+# Gerund phrases. Any of these must read after any opener.
+ACTS = [
+    "setting ambitious goals",
+    "making detailed plans",
+    "chasing recognition",
+    "polishing the résumé",
+    "waiting for the perfect moment",
+    "rehearsing the acceptance speech",
+    "reorganizing the to-do list",
+    "scheduling the follow-up meeting",
+    "raising the bar",
+    "reinventing the wheel",
+    "aiming for the stars",
+    "seeking honest feedback",
+    "following your passion",
+    "trusting the process",
+    "networking with strangers",
+    "circling back later",
+    "leveraging synergies",
+    "thinking outside the box",
+    "giving 110 percent",
+    "embracing change",
+    "managing expectations",
+    "celebrating small wins",
+    "finding your true calling",
+    "keeping all options open",
+]
+
+# Clauses that attach cleanly after any gerund phrase above.
+TWISTS = [
+    "that no one asked for",
+    "that fools absolutely no one",
+    "that history will quietly delete",
+    "nobody will ever thank you for",
+    "everyone will take credit for later",
+    "while the deadline sails past",
+    "while everyone else goes home",
+    "long after anyone remembers why",
+    "right up until it matters",
+    "until the feeling passes",
+    "until it stops mattering",
+    "with renewed enthusiasm",
+    "with impressive consistency",
+    "for reasons you've since forgotten",
+    "instead of the thing itself",
+    "so the panic feels organized",
+    "and calling it strategy",
+    "and calling it growth",
+    "and expecting different results",
+    "because stopping now would be embarrassing",
+    "because someone has to",
+    "as the budget quietly evaporates",
+    "in front of people who stopped listening",
+    "on a schedule no one consulted you about",
+]
+
+# Neutral scene bases: no time-of-day, light, or weather words — the mood adds those.
+SCENE_BASES = [
+    "a lone eagle soaring high above an endless sea of clouds",
+    "a distant climber on a vast mountain ridge",
+    "a wide field of identical golden wheat",
+    "a quiet open plain stretching to the horizon",
+    "a river carving slowly through a deep stone canyon",
+    "a long line of ants crossing a broad leaf",
+    "a hot-air balloon drifting alone over misty valleys",
+    "a single tree standing alone on a wide grassy hill",
+    "a still lake mirroring the sky",
+    "a mountain summit cairn above a carpet of clouds",
+    "an open wooden door on a quiet path into a forest",
+    "an ancient owl perched on a bare branch",
+    "a long empty road stretching toward distant mountains",
+    "one red autumn leaf resting among a bed of green ones",
+    "a winding trail switching back up a hillside",
+    "a small sailboat alone on a wide calm ocean",
+    "a lighthouse standing steady against a rolling sea",
+    "a wide desert of rippled dunes",
+    "a single wildflower growing from a crack in bare stone",
+    "a snow-capped peak rising above the treeline",
+    "a smooth stone resting at the edge of a still pond",
+    "a young sapling reaching upward in a wide clearing",
+    "a hawk hovering steady against an open sky",
+    "an old stone bridge arching over a quiet river",
+    "a field of tall grass bending in a slow wind",
+    "a silent mountain range beneath a vast sky",
+    "a lone pine clinging to a windswept coastal cliff",
+    "a winding road seen from high above rolling green hills",
+    "a fox pausing at the edge of a wide meadow",
+    "a single set of footprints crossing untouched snow",
+]
+
+SCENE_MOODS = [
+    "at dawn",
+    "at dusk",
+    "under a pale morning sky",
+    "under heavy grey clouds",
+    "in soft golden light",
+    "in low drifting fog",
+    "beneath a vast starry sky",
+    "after a passing rain",
+    "under a cold winter sun",
+    "in the last light of day",
+    "as mist rolls through",
+    "under towering white clouds",
+]
+
+# Hand-written classics: (title, subtitle, scene_subject). Every 8th poster
+# comes from here so the fully-curated lines stay in rotation.
+CLASSIC_PAIRS = [
     ("ELITISM",
      "It's lonely at the top, but comforting to look down upon everyone at the bottom.",
      "a lone eagle soaring high above an endless sea of clouds"),
@@ -131,12 +283,12 @@ PAIRS = [
 ]
 
 # Optional external bank (same merge pattern as bv_quotes): drop a JSON list of
-# [title, subtitle, scene_subject] triples here to grow the rotation. Absent = fine.
+# [title, subtitle, scene_subject] triples here to grow the classics. Absent = fine.
 _BANK_FILE = Path(__file__).resolve().parent / "demo_quote_bank.json"
 
 
-def _load_all():
-    combined = list(PAIRS)
+def _load_classics():
+    combined = list(CLASSIC_PAIRS)
     seen = {t.strip().lower() for t, _, _ in combined}
     try:
         for row in json.loads(_BANK_FILE.read_text()):
@@ -150,45 +302,79 @@ def _load_all():
     return combined
 
 
-# The full pool every picker draws from (curated + optional bank).
-ALL_PAIRS = _load_all()
+ALL_PAIRS = _load_classics()  # classics pool (curated + optional bank)
+
+# Mixed-radix dimensions of the generated space, and its size.
+_DIMS = (TITLES, OPENERS, ACTS, TWISTS, SCENE_BASES, SCENE_MOODS)
+TOTAL = math.prod(len(d) for d in _DIMS)
+
+# Feistel permutation over [0, TOTAL): maps the plain counter 0,1,2,... to a
+# pseudo-random order of the whole space. Bijective, so nothing repeats until
+# every combination has been used, and every slot (title, opener, ..., mood)
+# shuffles independently between consecutive picks.
+_EBITS = ((TOTAL - 1).bit_length() + 1) // 2 * 2  # even bit-width covering TOTAL
+_H = _EBITS // 2
+_HMASK = (1 << _H) - 1
+_KEYS = (0x3243F6A8, 0x9E3779B9, 0x85EBCA6B, 0xC2B2AE35)
+
+
+def _scramble(i: int) -> int:
+    """Bijection on [0, TOTAL): balanced Feistel over 2^_EBITS, cycle-walked
+    back into range (expected ~2 rounds of walking)."""
+    x = i % TOTAL
+    while True:
+        left, right = x >> _H, x & _HMASK
+        for key in _KEYS:
+            left, right = right, left ^ ((((right ^ key) * 0x45D9F3B) >> 5) & _HMASK)
+        x = (left << _H) | right
+        if x < TOTAL:
+            return x
+
+
+_CLASSIC_EVERY = 8  # every Nth pick is a hand-written classic
+
+
+def _decode(idx: int):
+    """Map a flat index in [0, TOTAL) to one choice from every bank."""
+    parts = []
+    for dim in _DIMS:
+        parts.append(dim[idx % len(dim)])
+        idx //= len(dim)
+    title, opener, act, twist, base, mood = parts
+    subtitle = f"{opener} {act} {twist}."
+    scene = f"{base} {mood}"
+    return title, subtitle, scene
 
 
 def pick(seed: int):
     """Return (title, subtitle, scene_subject) deterministically for a seed."""
-    return ALL_PAIRS[seed % len(ALL_PAIRS)]
+    return _decode(_scramble(seed))
 
 
 def pick_random():
-    return random.choice(ALL_PAIRS)
+    return _decode(random.randrange(TOTAL))
 
 
 def pick_next():
-    """Next pair from a persisted shuffle-bag: every pair is used once before any
-    repeat, and none repeats across a refill boundary. Falls back to random on any
-    state error."""
+    """Next poster from the persisted counter: walks the whole combination space
+    in a fixed pseudo-random order with no repeats, sprinkling in a curated
+    classic every _CLASSIC_EVERY picks. Falls back to random on state errors."""
     try:
         data = json.loads(_BAG_STATE.read_text())
+        n = int(data.get("n", 0))
     except Exception:
-        data = {}
-    bag = data.get("bag") or []
-    last = data.get("last")
-    bag = [i for i in bag if isinstance(i, int) and 0 <= i < len(ALL_PAIRS)]
-    if not bag:
-        bag = list(range(len(ALL_PAIRS)))
-        random.shuffle(bag)
-        if last is not None and len(bag) > 1 and bag[0] == last:
-            bag[0], bag[-1] = bag[-1], bag[0]
-    idx = bag.pop(0)
+        n = 0
     try:
         _BAG_STATE.parent.mkdir(exist_ok=True)
-        _BAG_STATE.write_text(json.dumps({"bag": bag, "last": idx}))
+        _BAG_STATE.write_text(json.dumps({"n": n + 1}))
     except Exception:
-        pass
-    return ALL_PAIRS[idx]
+        return pick_random()
+    if n % _CLASSIC_EVERY == _CLASSIC_EVERY - 1:
+        return ALL_PAIRS[(n // _CLASSIC_EVERY) % len(ALL_PAIRS)]
+    return pick(n)
 
 
 if __name__ == "__main__":
     title, sub, subj = pick_next()
     print(f"{title}\n  {sub}\n  [scene: {subj}]")
-    print(f"({len(ALL_PAIRS)} pairs available)")
+    print(f"({TOTAL:,} generated combinations + {len(ALL_PAIRS)} classics)")
