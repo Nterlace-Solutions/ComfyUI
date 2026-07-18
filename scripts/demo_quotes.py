@@ -2,29 +2,34 @@
 """Combinatorial demotivational generator for the Demotivator poster series.
 
 Every poster is (TITLE, SUBTITLE, SCENE_SUBJECT):
-  - TITLE      : the big all-caps word (e.g. "ELITISM").
+  - TITLE      : the big all-caps word (e.g. "AMBITION").
   - SUBTITLE   : the smaller sarcastic anti-motivational line underneath.
   - SCENE_SUBJECT : the literal subject gemma should render SINCERELY and epically
     (the irony lives in the caption, never in the image).
 
-The algorithm is a slot machine:
+The algorithm is a slot machine, but the humor is theme-locked: a demotivator
+only lands when the subtitle subverts its own title, so setups and punchlines
+are written PER TITLE and only ever combined within their theme:
 
-    SUBTITLE = OPENER + ACT + TWIST + "."
+    SUBTITLE = SETUP[title] + " " + PUNCHLINE[title] + "."
     SCENE    = SCENE_BASE + " " + SCENE_MOOD
-    POSTER   = TITLE x SUBTITLE x SCENE
+    POSTER   = (TITLE, SETUP x PUNCHLINE) x SCENE
 
-Every bank is written so ANY combination parses: openers all end in "of"/"for"
-(so a gerund follows), acts are all gerund phrases, twists all attach cleanly
-after a gerund phrase, scene bases carry no time-of-day/light words (the mood
-supplies those). The full cross-product is enumerated in pseudo-random order by
-feeding a persisted counter through a Feistel permutation of the space — no
-combination repeats until all of them have been used.
+Grammar contract: every setup is a capitalized gerund phrase, every punchline is
+a clause that attaches cleanly after any gerund phrase in the same theme, so all
+16 setup x punchline combos per title read as intended jokes. Scene bases carry
+no time-of-day/light words (the mood supplies those). The full cross-product is
+enumerated in pseudo-random order by feeding a persisted counter through a
+Feistel permutation of the space — no combination repeats until all have been
+used.
 
 Every 8th pick returns one of the hand-written classics in CLASSIC_PAIRS so the
 original fully-curated lines stay in rotation.
 
 Keep every scene subject wholesome and safe-for-work so the Ideogram safety
-filter never trips. Edit the banks freely — sizes are recomputed on import.
+filter never trips. Edit the banks freely, but keep every theme at exactly
+_SETUPS_PER x _PUNCHES_PER lines (asserted on import) so the index space stays
+uniform.
 """
 import json
 import math
@@ -35,90 +40,233 @@ from pathlib import Path
 # walks the combination space without repeats.
 _BAG_STATE = Path(__file__).resolve().parent.parent / "logs" / "demo_quote_bag.json"
 
-TITLES = [
-    "ELITISM", "AMBITION", "MEDIOCRITY", "POTENTIAL", "PERSISTENCE",
-    "TEAMWORK", "DREAMS", "LEADERSHIP", "PATIENCE", "SUCCESS",
-    "OPPORTUNITY", "WISDOM", "MOTIVATION", "INDIVIDUALITY", "PROGRESS",
-    "CONFIDENCE", "DEDICATION", "VISION", "HOPE", "EXCELLENCE",
-    "BALANCE", "GROWTH", "FOCUS", "TRADITION", "INNOVATION",
-    "LEGACY", "COMMITMENT", "PLANNING", "CURIOSITY", "GRATITUDE",
-    "DISCIPLINE", "ACHIEVEMENT", "PASSION", "RESILIENCE", "SIMPLICITY",
-    "DESTINY", "SYNERGY", "STRATEGY", "EFFORT", "LOYALTY",
-    "HUMILITY", "OPTIMISM", "INSPIRATION", "ADAPTABILITY", "INTEGRITY",
-    "EFFICIENCY", "COURAGE", "CONSISTENCY",
+_SETUPS_PER = 4
+_PUNCHES_PER = 4
+
+# (TITLE, [setups], [punchlines]) — any setup + any punchline within one theme
+# must read as a coherent joke about that title.
+THEMES = [
+    ("AMBITION",
+     ["Climbing tirelessly toward the corner office",
+      "Sacrificing every weekend to get ahead",
+      "Outworking everyone around you",
+      "Chasing the next rung with everything you have"],
+     ["only to find the ladder was leaning against the wrong wall",
+      "so somebody above you can enjoy the view",
+      "while the finish line quietly moves itself",
+      "because wanting more beats asking why"]),
+    ("TEAMWORK",
+     ["Pulling together as one",
+      "Sharing the workload equally, in theory",
+      "Trusting your teammates completely",
+      "Combining everyone's unique talents"],
+     ["so one person can do the work of five",
+      "so the credit can find the person who did the least",
+      "because blame is easier to share than effort",
+      "right up until someone has to stay late"]),
+    ("MEETINGS",
+     ["Gathering the whole team",
+      "Blocking out another hour",
+      "Aligning on next steps",
+      "Discussing it one more time"],
+     ["to decide when to meet again",
+      "because an email would have taken two minutes",
+      "so the decision can be postponed together",
+      "until the problem outlives everyone's interest"]),
+    ("SUCCESS",
+     ["Reaching the summit at last",
+      "Getting everything you asked for",
+      "Finally arriving where you dreamed of being",
+      "Standing alone at the top"],
+     ["just in time to see the next, taller mountain",
+      "and discovering the view includes all your new problems",
+      "while everyone waits for you to do it again",
+      "and finding it is base camp for someone else's expedition"]),
+    ("MEDIOCRITY",
+     ["Doing the bare minimum",
+      "Blending seamlessly into the crowd",
+      "Setting the bar comfortably low",
+      "Coasting at a sustainable pace"],
+     ["because excellence is exhausting and nobody checks",
+      "so no one ever expects more of you",
+      "while the overachievers burn out beautifully",
+      "because it takes far less effort and few people notice"]),
+    ("DREAMS",
+     ["Following your dreams wherever they lead",
+      "Believing in yourself against all odds",
+      "Reaching for the stars",
+      "Refusing to give up on the dream"],
+     ["because the alarm clock always wins in the end",
+      "even though the odds have already done the math",
+      "while rent quietly comes due on the first",
+      "because someone has to be the cautionary tale"]),
+    ("LEADERSHIP",
+     ["Confidently pointing the way forward",
+      "Inspiring others to follow you",
+      "Making the tough calls",
+      "Setting the vision from above"],
+     ["so no one notices you're lost too",
+      "because someone had to stand in front",
+      "while the people behind you carry the map",
+      "and delegating the consequences"]),
+    ("PATIENCE",
+     ["Waiting calmly for your moment",
+      "Trusting that good things take time",
+      "Holding out for the right opportunity",
+      "Letting things unfold naturally"],
+     ["until the thing you wanted stops mattering",
+      "while the impatient people take everything",
+      "because it looks like wisdom and costs nothing",
+      "until waiting quietly becomes the plan itself"]),
+    ("POTENTIAL",
+     ["Carrying all that promise",
+      "Being capable of so much more",
+      "Holding limitless possibility inside you",
+      "Showing such early promise"],
+     ["and keeping it safely unused",
+      "which everyone will mention at every review",
+      "because promise is easier to admire than results",
+      "right up until it becomes a deadline"]),
+    ("PERSISTENCE",
+     ["Trying the same thing again",
+      "Refusing to quit",
+      "Pushing through every setback",
+      "Getting up one more time than you fall"],
+     ["with renewed enthusiasm and the same plan",
+      "because stopping would require admitting things",
+      "long after the universe made its position clear",
+      "because the wall is bound to give up eventually"]),
+    ("PLANNING",
+     ["Making a beautiful, detailed plan",
+      "Mapping every step in advance",
+      "Preparing for every possible outcome",
+      "Scheduling the work down to the minute"],
+     ["as a comforting substitute for doing anything",
+      "so reality has something specific to ignore",
+      "because the plan can't fail if it never starts",
+      "and filing it next to the other perfect plans"]),
+    ("INNOVATION",
+     ["Disrupting the industry",
+      "Thinking boldly outside the box",
+      "Reimagining everything from scratch",
+      "Building the future today"],
+     ["by adding steps to something that worked",
+      "until it looks exactly like the old thing, but slower",
+      "because the old box had already solved the problem",
+      "and rebranding the problem as a roadmap"]),
+    ("CONFIDENCE",
+     ["Speaking with total certainty",
+      "Walking in like you own the place",
+      "Trusting your gut completely",
+      "Projecting unshakable certainty"],
+     ["right up until the first follow-up question",
+      "because doubt requires paying attention",
+      "since nobody checks the math on a firm handshake",
+      "while being wrong at full volume"]),
+    ("HOPE",
+     ["Believing tomorrow will be different",
+      "Keeping the faith no matter what",
+      "Looking for the silver lining",
+      "Expecting the best"],
+     ["because it never learned to read the room",
+      "while making no changes whatsoever",
+      "since the evidence was never consulted",
+      "because the alternative requires a plan"]),
+    ("PROGRESS",
+     ["Moving boldly forward",
+      "Upgrading everything in sight",
+      "Marching toward a brighter future",
+      "Improving things continuously"],
+     ["by trading problems you understood for ones you don't",
+      "and calling the sideways motion growth",
+      "while carefully preserving the original problem",
+      "one mandatory update at a time"]),
+    ("EXPERIENCE",
+     ["Learning things the hard way",
+      "Accumulating years of wisdom",
+      "Making every mistake personally",
+      "Earning your scars one lesson at a time"],
+     ["so you can recognize the mistake as you make it again",
+      "which the budget values slightly below a cheaper hire",
+      "because the test always comes before the lesson",
+      "so you can watch younger people ignore all of it"]),
+    ("DEADLINES",
+     ["Racing against the clock",
+      "Committing to an aggressive timeline",
+      "Promising it by Friday",
+      "Working backward from an impossible date"],
+     ["that was invented in a meeting you missed",
+      "because panic is the only motivation that ever shows up",
+      "while the scope quietly doubles",
+      "since nothing focuses the mind like certain doom"]),
+    ("COMPROMISE",
+     ["Meeting exactly in the middle",
+      "Finding common ground",
+      "Giving a little to get a little",
+      "Keeping everyone at the table happy"],
+     ["so everyone can be equally disappointed",
+      "where neither good idea survives",
+      "because half a solution feels like teamwork",
+      "until nobody remembers what either side wanted"]),
+    ("DESTINY",
+     ["Trusting that everything happens for a reason",
+      "Following the path meant for you",
+      "Letting fate take the wheel",
+      "Believing it was all written in the stars"],
+     ["because the accidents needed a better story",
+      "since responsibility was the other option",
+      "while the stars decline to comment",
+      "because a plan would imply someone is steering"]),
+    ("CHANGE",
+     ["Embracing change with open arms",
+      "Reinventing yourself once again",
+      "Welcoming the new era",
+      "Adapting to the latest direction"],
+     ["because this reorganization will surely be the one",
+      "until it asks anything of you",
+      "the same way you embraced the last four",
+      "since the old misery had gotten too familiar"]),
+    ("FOCUS",
+     ["Concentrating with all your might",
+      "Blocking out every distraction",
+      "Giving it your undivided attention",
+      "Zeroing in on the goal"],
+     ["on the one thing that didn't matter",
+      "while the important things wait politely, then leave",
+      "until a notification arrives",
+      "and perfecting what no one asked about"]),
+    ("GENIUS",
+     ["Being the smartest person in the room",
+      "Having the answer before the question",
+      "Seeing what no one else sees",
+      "Operating on another level"],
+     ["in rooms selected very carefully",
+      "because listening was never on the table",
+      "and being absolutely insufferable about it",
+      "while ordinary people ship working products"]),
+    ("LOYALTY",
+     ["Standing by the company through everything",
+      "Giving your best years to the team",
+      "Turning down every other offer",
+      "Staying when everyone else left"],
+     ["which will be mentioned warmly in the layoff email",
+      "and trusting the company feels the same",
+      "while the new hire starts at double your salary",
+      "since the exit was clearly marked the whole time"]),
+    ("OPTIMISM",
+     ["Seeing the glass half full",
+      "Assuming the best about everyone",
+      "Smiling through the chaos",
+      "Expecting it all to work out"],
+     ["of whatever is quietly evaporating",
+      "because denial, properly dressed, looks like leadership",
+      "since the facts were never invited",
+      "right up until it doesn't"]),
 ]
 
-# Each opener must end so that a gerund phrase can follow ("...of", "...for").
-OPENERS = [
-    "The art of",
-    "The proud tradition of",
-    "The lifelong discipline of",
-    "The delicate science of",
-    "The time-honored ritual of",
-    "The quiet dignity of",
-    "The bold strategy of",
-    "The team-building exercise of",
-    "The career-defining habit of",
-    "The ancient practice of",
-    "The management-approved technique of",
-    "Your remarkable gift for",
-]
-
-# Gerund phrases. Any of these must read after any opener.
-ACTS = [
-    "setting ambitious goals",
-    "making detailed plans",
-    "chasing recognition",
-    "polishing the résumé",
-    "waiting for the perfect moment",
-    "rehearsing the acceptance speech",
-    "reorganizing the to-do list",
-    "scheduling the follow-up meeting",
-    "raising the bar",
-    "reinventing the wheel",
-    "aiming for the stars",
-    "seeking honest feedback",
-    "following your passion",
-    "trusting the process",
-    "networking with strangers",
-    "circling back later",
-    "leveraging synergies",
-    "thinking outside the box",
-    "giving 110 percent",
-    "embracing change",
-    "managing expectations",
-    "celebrating small wins",
-    "finding your true calling",
-    "keeping all options open",
-]
-
-# Clauses that attach cleanly after any gerund phrase above.
-TWISTS = [
-    "that no one asked for",
-    "that fools absolutely no one",
-    "that history will quietly delete",
-    "nobody will ever thank you for",
-    "everyone will take credit for later",
-    "while the deadline sails past",
-    "while everyone else goes home",
-    "long after anyone remembers why",
-    "right up until it matters",
-    "until the feeling passes",
-    "until it stops mattering",
-    "with renewed enthusiasm",
-    "with impressive consistency",
-    "for reasons you've since forgotten",
-    "instead of the thing itself",
-    "so the panic feels organized",
-    "and calling it strategy",
-    "and calling it growth",
-    "and expecting different results",
-    "because stopping now would be embarrassing",
-    "because someone has to",
-    "as the budget quietly evaporates",
-    "in front of people who stopped listening",
-    "on a schedule no one consulted you about",
-]
+for _t, _s, _p in THEMES:
+    assert len(_s) == _SETUPS_PER and len(_p) == _PUNCHES_PER, \
+        f"{_t}: every theme needs exactly {_SETUPS_PER} setups and {_PUNCHES_PER} punchlines"
 
 # Neutral scene bases: no time-of-day, light, or weather words — the mood adds those.
 SCENE_BASES = [
@@ -305,13 +453,13 @@ def _load_classics():
 ALL_PAIRS = _load_classics()  # classics pool (curated + optional bank)
 
 # Mixed-radix dimensions of the generated space, and its size.
-_DIMS = (TITLES, OPENERS, ACTS, TWISTS, SCENE_BASES, SCENE_MOODS)
-TOTAL = math.prod(len(d) for d in _DIMS)
+_DIM_SIZES = (len(THEMES), _SETUPS_PER, _PUNCHES_PER, len(SCENE_BASES), len(SCENE_MOODS))
+TOTAL = math.prod(_DIM_SIZES)
 
 # Feistel permutation over [0, TOTAL): maps the plain counter 0,1,2,... to a
 # pseudo-random order of the whole space. Bijective, so nothing repeats until
-# every combination has been used, and every slot (title, opener, ..., mood)
-# shuffles independently between consecutive picks.
+# every combination has been used, and every slot (theme, setup, punchline,
+# scene, mood) shuffles independently between consecutive picks.
 _EBITS = ((TOTAL - 1).bit_length() + 1) // 2 * 2  # even bit-width covering TOTAL
 _H = _EBITS // 2
 _HMASK = (1 << _H) - 1
@@ -335,14 +483,15 @@ _CLASSIC_EVERY = 8  # every Nth pick is a hand-written classic
 
 
 def _decode(idx: int):
-    """Map a flat index in [0, TOTAL) to one choice from every bank."""
-    parts = []
-    for dim in _DIMS:
-        parts.append(dim[idx % len(dim)])
-        idx //= len(dim)
-    title, opener, act, twist, base, mood = parts
-    subtitle = f"{opener} {act} {twist}."
-    scene = f"{base} {mood}"
+    """Map a flat index in [0, TOTAL) to a (title, subtitle, scene) poster."""
+    digits = []
+    for size in _DIM_SIZES:
+        digits.append(idx % size)
+        idx //= size
+    theme_i, setup_i, punch_i, base_i, mood_i = digits
+    title, setups, punches = THEMES[theme_i]
+    subtitle = f"{setups[setup_i]} {punches[punch_i]}."
+    scene = f"{SCENE_BASES[base_i]} {SCENE_MOODS[mood_i]}"
     return title, subtitle, scene
 
 
@@ -358,20 +507,28 @@ def pick_random():
 def pick_next():
     """Next poster from the persisted counter: walks the whole combination space
     in a fixed pseudo-random order with no repeats, sprinkling in a curated
-    classic every _CLASSIC_EVERY picks. Falls back to random on state errors."""
+    classic every _CLASSIC_EVERY picks. Skips ahead if the drawn subtitle
+    happens to equal the previous poster's (about a 1-in-384 draw, but jarring
+    on back-to-back posters). Falls back to random on state errors."""
     try:
         data = json.loads(_BAG_STATE.read_text())
         n = int(data.get("n", 0))
+        last_sub = data.get("last_sub")
     except Exception:
-        n = 0
+        n, last_sub = 0, None
+    if n % _CLASSIC_EVERY == _CLASSIC_EVERY - 1:
+        poster = ALL_PAIRS[(n // _CLASSIC_EVERY) % len(ALL_PAIRS)]
+    else:
+        poster = pick(n)
+        while poster[1] == last_sub:
+            n += 1
+            poster = pick(n)
     try:
         _BAG_STATE.parent.mkdir(exist_ok=True)
-        _BAG_STATE.write_text(json.dumps({"n": n + 1}))
+        _BAG_STATE.write_text(json.dumps({"n": n + 1, "last_sub": poster[1]}))
     except Exception:
         return pick_random()
-    if n % _CLASSIC_EVERY == _CLASSIC_EVERY - 1:
-        return ALL_PAIRS[(n // _CLASSIC_EVERY) % len(ALL_PAIRS)]
-    return pick(n)
+    return poster
 
 
 if __name__ == "__main__":
