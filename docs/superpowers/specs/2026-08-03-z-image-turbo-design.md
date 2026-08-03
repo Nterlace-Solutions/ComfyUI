@@ -1,7 +1,7 @@
 # Z-Image Turbo — standalone workflow
 
 **Date:** 2026-08-03
-**Status:** approved design, not yet implemented
+**Status:** implemented and verified — see "As built" at the end for deviations
 
 ## Goal
 
@@ -121,3 +121,37 @@ Report the failure; do not paper over it by swapping nodes until something runs.
 - No launchd job, no `jobctl.sh` registration.
 - No fp8_scaled variant.
 - No `ZImagePixelSpace` / Omni image-edit workflow.
+
+## As built (2026-08-03)
+
+Implemented and verified. Deviations from the design above:
+
+**Filenames.** Upstream names were kept rather than the hyphenated names in the
+weights table: `z_image_turbo_bf16.safetensors`, `qwen_3_4b.safetensors`,
+`ae.safetensors`. All three came from `Comfy-Org/z_image_turbo` under
+`split_files/`, and all three landed byte-exact against their HEAD
+`content-length` (12309866400 / 8044982048 / 335304388).
+
+**Latent node.** `EmptySD3LatentImage`, not `EmptyLatentImage`. The Flux VAE
+latent is 16-channel; `EmptyLatentImage` emits 4-channel and fails at decode.
+
+**CLIPLoader type.** Set to `stable_diffusion`. There is no `z_image` entry in
+the `CLIPLoader` type enum (`nodes.py:972`) — the design's instruction to check
+`/object_info` was right to be cautious. The Qwen3-4B branch at `comfy/sd.py:1597`
+selects the Z-Image encoder for any `clip_type` that is not `flux`/`flux2`, so
+the default value works.
+
+**Files added:**
+
+- `workflows/z_image/z_image_turbo_t2i_api.json`
+- `workflows/z_image/z_image_turbo_t2i_workflow.json`
+
+**Measured on MPS, 1024x1024, 8 steps, cfg 1.0, euler/simple, shift 3.0:**
+
+- 117.4s cold (includes loading the 12.3GB UNET and 8.0GB text encoder)
+- 93.3s warm (models resident)
+
+Note that re-submitting an identical prompt *and* seed returns in ~3s with no
+image in the history outputs — that is ComfyUI's execution cache, not a real
+render. Vary the seed when timing.
+
