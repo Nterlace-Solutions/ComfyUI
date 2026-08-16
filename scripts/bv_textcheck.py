@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Detect foreign text baked into a Demotivator render.
+
+The scene prompt in demotivator_generate.py demands a wordless image, and the
+overlay pipeline stamps text only in known bands. Text anywhere else is a defect
+-- typically Ideogram rendering a corrupted safety-refusal card ("Image senced
+by forl hactom") over a real scene. bv_blockcheck.py cannot catch that case: the
+image is not a flat grey card, and the mangled words are absent from BLOCK_WORDS.
+
+Two policies over one OCR core:
+
+  has_any_text(path)   RAW, pre-overlay. Any confident text at all is foreign.
+  foreign_text(path)   STAMPED, post-overlay. Text outside the stamped bands, or
+                       text matching the refusal-card template.
+
+Fails open like bv_blockcheck: when magick or tesseract is missing, the policies
+report nothing and warn once, so a broken toolchain degrades detection rather
+than halting poster production.
+"""
+import difflib
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import NamedTuple
+
+# White-text isolation. All stamped text and all Ideogram card text is
+# near-white; without this, tesseract misses white text on a light sky entirely
+# while still reading the small dark-backed footer.
+THRESHOLD = "88%"
+
+MIN_CONF = 60.0   # per-word tesseract confidence floor
+MIN_WORDS = 2     # a lone word is OCR noise on a texture more often than not
+SOLO_CONF = 80.0  # ...unless it is this confident
+SOLO_LEN = 5      # ...and this long
+
+# demo_text.py centres the title+subtitle block inside int(H * 0.42); bv_logo.py
+# anchors both bottom stamps to the bottom edge (~0.95+). The pipeline never
+# writes between these bounds, so a text line centred here is foreign by
+# construction. If demo_text.py's 0.42 changes, BAND_TOP must change with it.
+BAND_TOP = 0.44
+BAND_BOTTOM = 0.92
+
+CARD_TEMPLATE = "image blocked by safety filter"
+CARD_RATIO = 0.45
+CARD_SHAPE = re.compile(r"^image\s+\w+\s+by\s+\w+")
+
+_warned = False
+
+
+class Line(NamedTuple):
+    y_frac: float    # vertical centre as a fraction of image height
+    text: str
+    n_words: int
+    max_conf: float
+
+
+def _bin(name: str) -> str | None:
+    """Locate a CLI even under a restricted PATH (launchd / isolated venv)."""
+    found = shutil.which(name)
+    if found:
+        return found
+    for cand in (f"/opt/homebrew/bin/{name}", f"/usr/local/bin/{name}"):
+        if Path(cand).exists():
+            return cand
+    return None
+
+
+def _warn(msg: str) -> None:
+    print(f"WARN bv_textcheck: {msg}", file=sys.stderr)
+
+
+def _ocr_lines(path: Path) -> list[Line] | None:
+    """OCR the high-luminance layer. None means 'could not check'."""
+    global _warned
+    magick, tess = _bin("magick"), _bin("tesseract")
+    if not magick or not tess:
+        if not _warned:
+            _warn("magick or tesseract not found -- text check skipped")
+            _warned = True
+        return None
+
+    try:
+        pre = subprocess.run(
+            [magick, str(path), "-colorspace", "Gray",
+             "-threshold", THRESHOLD, "-negate", "png:-"],
+            capture_output=True, timeout=60, check=True,
+        ).stdout
+        height = int(subprocess.run(
+            [magick, "identify", "-format", "%h", str(path)],
+            capture_output=True, timeout=30, check=True,
+        ).stdout)
+        tsv = subprocess.run(
+            [tess, "stdin", "stdout", "--psm", "6", "tsv"],
+            input=pre, capture_output=True, timeout=60, check=True,
+        ).stdout.decode("utf-8", "replace")
+    except Exception as e:
+        _warn(f"OCR failed for {path}: {e}")
+        return None
+
+    if height <= 0:
+        return None
+
+    # tesseract TSV columns:
+    # 0 level 1 page 2 block 3 par 4 line 5 word 6 left 7 top 8 width 9 height
+    # 10 conf 11 text
+    grouped: dict[tuple[str, str, str], list[tuple[str, float, float]]] = {}
+    for row in tsv.splitlines()[1:]:
+        col = row.split("\t")
+        if len(col) < 12:
+            continue
+        word = col[11].strip()
+        if not word:
+            continue
+        try:
+            conf, top, word_h = float(col[10]), int(col[7]), int(col[9])
+        except ValueError:
+            continue
+        if conf < MIN_CONF:
+            continue
+        grouped.setdefault((col[2], col[3], col[4]), []).append(
+            (word, conf, top + word_h / 2)
+        )
+
+    lines = []
+    for words in grouped.values():
+        lines.append(Line(
+            y_frac=sum(centre for _, _, centre in words) / len(words) / height,
+            text=" ".join(w for w, _, _ in words),
+            n_words=len(words),
+            max_conf=max(c for _, c, _ in words),
+        ))
+    return lines
+
+
+def _is_card(text: str) -> bool:
+    """True if the line looks like Ideogram's refusal card, however mangled."""
+    norm = " ".join(re.findall(r"[a-z]+", text.lower()))
+    if CARD_SHAPE.match(norm):
+        return True
+    return difflib.SequenceMatcher(None, norm, CARD_TEMPLATE).ratio() >= CARD_RATIO
+
+
+def _substantial(line: Line) -> bool:
+    """Enough text to be deliberate rather than OCR noise on a texture."""
+    if line.n_words >= MIN_WORDS:
+        return True
+    return line.max_conf >= SOLO_CONF and len(line.text) >= SOLO_LEN
+
+
+def _foreign(lines: list[Line]) -> list[str]:
+    out = []
+    for line in lines:
+        in_dead_band = (
+            BAND_TOP < line.y_frac < BAND_BOTTOM and line.n_words >= MIN_WORDS
+        )
+        if in_dead_band or _is_card(line.text):
+            out.append(line.text)
+    return out
+
+
+def foreign_text(path) -> list[str]:
+    """Offending lines in a STAMPED render. Empty when clean or unchecked."""
+    lines = _ocr_lines(Path(path))
+    return [] if lines is None else _foreign(lines)
+
+
+def has_any_text(path) -> bool:
+    """True if a RAW pre-overlay render carries any text. Fails open (False)."""
+    lines = _ocr_lines(Path(path))
+    if lines is None:
+        return False
+    return any(_substantial(line) for line in lines)
