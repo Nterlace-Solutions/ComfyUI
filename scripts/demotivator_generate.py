@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.demo_quotes import pick_next  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402  (same Ideogram safety card)
+from scripts.bv_textcheck import has_any_text  # noqa: E402  (wordless-scene contract)
 from scripts.bv_logo import stamp, stamp_website  # noqa: E402  (same branding)
 from scripts.demo_text import MOODS, render_demotivator  # noqa: E402
 
@@ -163,7 +164,12 @@ def build_caption(scene: dict) -> dict:
 
 
 def render_once(subject):
-    """Generate one wordless image for the subject. Return (filename, blocked) or None."""
+    """Generate one wordless image for the subject.
+
+    Return (filename, reason) or None. reason is None when the render is good,
+    "blocked" for an Ideogram refusal card, "text" when the scene carries
+    typography it was told not to render.
+    """
     scene = gen_scene(subject, random.randint(0, 2**31 - 1))
     if scene is None:
         scene = copy.deepcopy(FALLBACK_SCENE)
@@ -187,7 +193,12 @@ def render_once(subject):
     if not imgs:
         return None
     fn = imgs[0]["filename"]
-    return fn, is_blocked(IMG_DIR / fn)
+    raw = IMG_DIR / fn
+    if is_blocked(raw):
+        return fn, "blocked"
+    if has_any_text(raw):
+        return fn, "text"
+    return fn, None
 
 
 def main() -> int:
@@ -200,8 +211,8 @@ def main() -> int:
         result = render_once(subject)
         if result is None:
             return 0  # error already logged; try again next fire
-        fn, blocked = result
-        if not blocked:
+        fn, reason = result
+        if reason is None:
             path = IMG_DIR / fn
             mood = random.choice(MOODS)
             render_demotivator(path, title, subtitle, mood=mood)  # title + subtitle overlay
@@ -210,14 +221,18 @@ def main() -> int:
             log(f"OK {fn} title={title!r} mood={mood}"
                 + (f" (after {attempt} attempts)" if attempt > 1 else ""))
             return 0
-        # Ideogram safety-refusal card: discard and re-roll.
+        # Refusal card, or a scene that broke the wordless contract: discard
+        # and re-roll. Keep the two verbs distinct so the log stays diagnosable.
         try:
             (IMG_DIR / fn).unlink()
         except OSError:
             pass
-        log(f"BLOCKED {fn} (attempt {attempt}/{MAX_ATTEMPTS}) — discarded, re-rolling")
+        verb = "BLOCKED" if reason == "blocked" else "TEXT"
+        detail = ("discarded, re-rolling" if reason == "blocked"
+                  else "foreign text, discarded, re-rolling")
+        log(f"{verb} {fn} (attempt {attempt}/{MAX_ATTEMPTS}) — {detail}")
 
-    log(f"GAVE UP after {MAX_ATTEMPTS} blocked attempts title={title!r}")
+    log(f"GAVE UP after {MAX_ATTEMPTS} rejected attempts title={title!r}")
     return 0
 
 
