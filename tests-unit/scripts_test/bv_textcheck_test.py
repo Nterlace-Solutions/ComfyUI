@@ -59,6 +59,17 @@ def test_fails_open_when_tools_missing(monkeypatch):
     assert tc.foreign_text(FIXTURES / "garbled_dm00283.jpg") == []
 
 
+def test_warns_on_stderr_when_tools_missing(monkeypatch, capsys):
+    # _warned is a module global that latches True after the first warning, so
+    # reset it here to keep this test independent of test ordering.
+    monkeypatch.setattr(tc, "_warned", False)
+    monkeypatch.setattr(tc, "_bin", lambda name: None)
+    tc.foreign_text(FIXTURES / "garbled_dm00283.jpg")
+    err = capsys.readouterr().err
+    assert "WARN bv_textcheck" in err
+    assert "tesseract" in err
+
+
 def test_raw_policy_flags_text_in_scene():
     assert tc.has_any_text(FIXTURES / "rawcrop_garbled.jpg") is True
 
@@ -77,8 +88,8 @@ def test_cli_exit_0_on_clean_file(capsys):
     assert capsys.readouterr().out == ""
 
 
-def test_cli_exit_1_and_prints_offending_line(capsys):
-    assert tc.main(["--check", str(FIXTURES / "garbled_dm00283.jpg")]) == 1
+def test_cli_exit_3_and_prints_offending_line(capsys):
+    assert tc.main(["--check", str(FIXTURES / "garbled_dm00283.jpg")]) == 3
     out = capsys.readouterr().out
     assert "FLAG" in out
     assert "senced" in out.lower()
@@ -95,7 +106,7 @@ def test_cli_flags_when_any_file_in_a_batch_is_dirty(capsys):
         str(FIXTURES / "clean_dm00024.jpg"),
         str(FIXTURES / "garbled_dm00283.jpg"),
     ]
-    assert tc.main(argv) == 1
+    assert tc.main(argv) == 3
 
 
 def test_cli_usage_error_without_check_flag():

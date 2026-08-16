@@ -16,7 +16,20 @@ Two policies over one OCR core:
 Fails open like bv_blockcheck: when magick or tesseract is missing, the policies
 report nothing and warn once, so a broken toolchain degrades detection rather
 than halting poster production.
+
+CLI exit contract (see main()):
+
+  0  clean
+  3  foreign text found -- the only status that rejects a render
+  2  could not check (tools missing, OCR failed, usage error)
+  *  any other non-zero means the interpreter or this script itself failed
+
+`3` rather than `1` is deliberate: a Python that cannot even import this module
+exits 1, and a shell caller that treated 1 as "foreign text found" would reject
+every render on a toolchain fault instead of failing open.
 """
+from __future__ import annotations
+
 import difflib
 import re
 import shutil
@@ -35,10 +48,32 @@ MIN_WORDS = 2     # a lone word is OCR noise on a texture more often than not
 SOLO_CONF = 80.0  # ...unless it is this confident
 SOLO_LEN = 5      # ...and this long
 
-# demo_text.py centres the title+subtitle block inside int(H * 0.42); bv_logo.py
-# anchors both bottom stamps to the bottom edge (~0.95+). The pipeline never
-# writes between these bounds, so a text line centred here is foreign by
-# construction. If demo_text.py's 0.42 changes, BAND_TOP must change with it.
+# The dead band: the vertical strip the overlay pipeline never writes into, so a
+# text line centred here is foreign by construction.
+#
+# BAND_TOP is an EMPIRICAL bound, not a derived one. demo_text.py:194-199 lays
+# the title+subtitle block out as
+#
+#     block_y = max(int(H * 0.05), (int(H * 0.42) - total_h) // 2)
+#
+# The `max` clamp means the block is *not* bounded by 0.42H. Once total_h
+# exceeds ~0.32H the clamp binds and the block starts at 0.05H, so its bottom is
+# 0.05H + total_h -- which crosses 0.44H as soon as total_h > 0.39H. In the
+# unclamped regime the bottom is 0.21H + total_h/2, which crosses 0.44H at
+# total_h > 0.46H. Either way 0.42H is a bound on where the block is *centred*,
+# never on where it ends.
+#
+# Today's titles are single words with short subtitles, so this is nowhere near
+# reachable: the lowest legitimate line measured across the store is y_frac
+# 0.278, against a 0.44 threshold -- a wide margin. bv_logo.py anchors both
+# bottom stamps to the bottom edge (~0.95+), which sets BAND_BOTTOM.
+#
+# ROT MODE: a font, tracking, or subtitle-length change that grows total_h can
+# push legitimate subtitle text past 0.44. Then EVERY candidate render for that
+# title is flagged, ingest finds no clean render, and the title silently never
+# reaches the store -- a WARN on stderr is the only symptom. If demo_text.py's
+# layout constants change, re-measure with --check over the store and move
+# BAND_TOP before shipping.
 BAND_TOP = 0.44
 BAND_BOTTOM = 0.92
 
@@ -153,7 +188,7 @@ def _foreign(lines: list[Line]) -> list[str]:
     out = []
     for line in lines:
         in_dead_band = (
-            BAND_TOP < line.y_frac < BAND_BOTTOM and line.n_words >= MIN_WORDS
+            BAND_TOP < line.y_frac < BAND_BOTTOM and _substantial(line)
         )
         if in_dead_band or _is_card(line.text):
             out.append(line.text)
@@ -175,7 +210,18 @@ def has_any_text(path) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    """CLI for shell callers. 0 clean, 1 foreign text, 2 could not check.
+    """CLI for shell callers.
+
+    Exit contract:
+      0  clean
+      3  foreign text found -- the only status a caller should reject on
+      2  could not check (tools missing, OCR failed, usage error)
+      *  any other non-zero is the interpreter or this script failing, which a
+         caller must treat as "could not check" and let the render through
+
+    Foreign text is 3, not 1, so that a bare interpreter failure (exit 1) or a
+    missing interpreter (exit 127) cannot masquerade as a detection and reject
+    every render.
 
     Only the stamped policy gets a CLI surface; the raw policy's caller is
     Python and imports has_any_text directly.
@@ -196,7 +242,7 @@ def main(argv: list[str]) -> int:
             flagged = True
 
     if flagged:
-        return 1
+        return 3
     return 2 if unchecked else 0
 
 
