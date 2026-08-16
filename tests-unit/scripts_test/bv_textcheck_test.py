@@ -57,3 +57,46 @@ def test_card_template_rejects_legitimate_overlay(text):
 def test_fails_open_when_tools_missing(monkeypatch):
     monkeypatch.setattr(tc, "_bin", lambda name: None)
     assert tc.foreign_text(FIXTURES / "garbled_dm00283.jpg") == []
+
+
+def test_raw_policy_flags_text_in_scene():
+    assert tc.has_any_text(FIXTURES / "rawcrop_garbled.jpg") is True
+
+
+def test_raw_policy_passes_wordless_scene():
+    assert tc.has_any_text(FIXTURES / "rawcrop_clean.jpg") is False
+
+
+def test_raw_policy_fails_open_when_tools_missing(monkeypatch):
+    monkeypatch.setattr(tc, "_bin", lambda name: None)
+    assert tc.has_any_text(FIXTURES / "rawcrop_garbled.jpg") is False
+
+
+def test_cli_exit_0_on_clean_file(capsys):
+    assert tc.main(["--check", str(FIXTURES / "clean_dm00024.jpg")]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_cli_exit_1_and_prints_offending_line(capsys):
+    assert tc.main(["--check", str(FIXTURES / "garbled_dm00283.jpg")]) == 1
+    out = capsys.readouterr().out
+    assert "FLAG" in out
+    assert "senced" in out.lower()
+
+
+def test_cli_exit_2_when_unchecked(monkeypatch):
+    monkeypatch.setattr(tc, "_bin", lambda name: None)
+    assert tc.main(["--check", str(FIXTURES / "clean_dm00024.jpg")]) == 2
+
+
+def test_cli_flags_when_any_file_in_a_batch_is_dirty(capsys):
+    argv = [
+        "--check",
+        str(FIXTURES / "clean_dm00024.jpg"),
+        str(FIXTURES / "garbled_dm00283.jpg"),
+    ]
+    assert tc.main(argv) == 1
+
+
+def test_cli_usage_error_without_check_flag():
+    assert tc.main([str(FIXTURES / "clean_dm00024.jpg")]) == 2

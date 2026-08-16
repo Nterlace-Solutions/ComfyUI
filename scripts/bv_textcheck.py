@@ -172,3 +172,33 @@ def has_any_text(path) -> bool:
     if lines is None:
         return False
     return any(_substantial(line) for line in lines)
+
+
+def main(argv: list[str]) -> int:
+    """CLI for shell callers. 0 clean, 1 foreign text, 2 could not check.
+
+    Only the stamped policy gets a CLI surface; the raw policy's caller is
+    Python and imports has_any_text directly.
+    """
+    paths = [a for a in argv if not a.startswith("--")]
+    if "--check" not in argv or not paths:
+        print("usage: bv_textcheck.py --check FILE [FILE ...]", file=sys.stderr)
+        return 2
+
+    flagged = unchecked = False
+    for p in paths:
+        lines = _ocr_lines(Path(p))
+        if lines is None:
+            unchecked = True
+            continue
+        for line in _foreign(lines):
+            print(f"FLAG\t{p}\t{line}")
+            flagged = True
+
+    if flagged:
+        return 1
+    return 2 if unchecked else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
