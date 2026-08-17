@@ -1,0 +1,110 @@
+"""Panel HTTP API tests via the aiohttp test client.
+
+launchctl is faked, so nothing here touches the real launchd domain.
+
+    cd /Users/nterlace/Apps/ComfyUI
+    venv/bin/pytest tests-unit/scripts_test/panel_server_test.py -v
+"""
+import subprocess
+
+import pytest
+import pytest_asyncio
+
+import scripts.panel_server as psrv
+
+pytestmark = pytest.mark.asyncio
+
+LAUNCHCTL_PRINT = """\
+com.binaryveritas.ideogram = {
+	state = running
+	pid = 4242
+	last exit code = 0
+	program = /Users/nterlace/Apps/ComfyUI/venv/bin/python
+}
+"""
+
+
+class FakeRunner:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, argv, **kwargs):
+        self.calls.append(argv)
+        out = LAUNCHCTL_PRINT if "print" in argv else ""
+        return subprocess.CompletedProcess(argv, 0, stdout=out, stderr="")
+
+
+@pytest_asyncio.fixture
+async def client(aiohttp_client):
+    return await aiohttp_client(psrv.make_app(runner=FakeRunner()))
+
+
+async def test_jobs_lists_all_five(client):
+    body = await (await client.get("/api/jobs")).json()
+    assert {j["id"] for j in body["jobs"]} == {
+        "ideogram", "demotivator", "background", "gallery", "comfyui-server",
+    }
+
+
+async def test_jobs_includes_live_status_and_schedule(client):
+    body = await (await client.get("/api/jobs")).json()
+    job = next(j for j in body["jobs"] if j["id"] == "ideogram")
+    assert job["status"]["loaded"] is True
+    assert job["status"]["pid"] == 4242
+    assert job["status"]["last_exit"] == 0
+    assert job["schedule"] == {"mode": "daily_at", "time": "02:00"}
+
+
+async def test_schema_endpoint_returns_fields(client):
+    body = await (await client.get("/api/jobs/ideogram/schema")).json()
+    assert any(f["key"] == "scene_instruction" for f in body["fields"])
+
+
+async def test_schema_404s_for_a_non_editable_job(client):
+    assert (await client.get("/api/jobs/gallery/schema")).status == 404
+
+
+async def test_config_returns_values_and_defaults(client):
+    body = await (await client.get("/api/jobs/ideogram/config")).json()
+    assert body["values"] == {}
+    assert body["defaults"]["max_attempts"] == 4
+
+
+async def test_put_config_rejects_a_bad_value(client):
+    resp = await client.put("/api/jobs/ideogram/config", json={"max_attempts": 99})
+    assert resp.status == 400
+    assert "max_attempts" in (await resp.json())["error"]
+
+
+async def test_put_config_rejects_a_broken_template(client):
+    resp = await client.put(
+        "/api/jobs/ideogram/config",
+        json={"scene_instruction": 'Bad {"json"} for {quote} {source} {subject}'},
+    )
+    assert resp.status == 400
+
+
+async def test_put_config_saves_and_reads_back(client, monkeypatch, tmp_path):
+    import scripts.jobcfg as jc
+    monkeypatch.setattr(jc, "BACKUP_DIR", tmp_path / "backups")
+    try:
+        resp = await client.put("/api/jobs/ideogram/config", json={"max_attempts": 6})
+        assert resp.status == 200
+        body = await (await client.get("/api/jobs/ideogram/config")).json()
+        assert body["values"] == {"max_attempts": 6}
+    finally:
+        jc.save("ideogram", {})
+
+
+async def test_unknown_job_id_is_404(client):
+    assert (await client.get("/api/jobs/nope/config")).status == 404
+
+
+async def test_path_traversal_in_job_id_is_404(client):
+    assert (await client.get("/api/jobs/..%2F..%2Fetc/config")).status == 404
+
+
+async def test_index_is_served(client):
+    resp = await client.get("/")
+    assert resp.status == 200
+    assert "text/html" in resp.headers["Content-Type"]
