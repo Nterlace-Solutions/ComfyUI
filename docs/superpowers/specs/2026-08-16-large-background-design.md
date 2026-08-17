@@ -361,18 +361,36 @@ cleanup can never remove something deliberately made.
 
 ## Runtime
 
-| Stage | Time |
+Two different numbers matter here, and conflating them is misleading.
+
+**Compute time** — what the job costs when the GPU is its own:
+
+| Stage | Measured |
 |---|---|
-| Base render + ESRGAN | ~3 min |
-| Pass A, 10 tiles @ 8 steps | ~15 min |
-| Pass B, 36 tiles @ 8 steps | ~55 min |
+| Base render + ESRGAN | 2m 45s |
+| Pass A, 10 tiles @ 8 steps | 15m 53s (95.3 s/tile) |
+| Pass B, 36 tiles @ 8 steps | ~57 min (95 s/tile) |
 | Upload, blend, save | ~2 min |
-| **Total** | **~1h 15m** |
+| **Total** | **~1h 18m** |
 
-A 9pm start finishes around 10:15pm, inside the 8pm–1am pause window.
+**Wall-clock time** — what it actually takes on this shared server. A full run
+measured **~2h** once queue contention is counted: a 22-minute wait for an
+in-progress demotivator job before starting, plus a collision each hour the run
+spans. The 8pm–1am pause window removes the collisions for the 9pm nightly job
+but not for on-demand runs at other hours.
 
-At 16 steps this would be ~2h 20m for output the probe could not distinguish
-from the 8-step result.
+So a 9pm start finishes around 10:20pm undisturbed, and the pause window is
+what keeps it there. On-demand runs should expect closer to 2 hours.
+
+At 16 steps compute would roughly double, for output that is visually
+indistinguishable from the 8-step result — confirmed by direct comparison at
+100% zoom, not only by the probe's report.
+
+A note on measuring this, because a plausible-looking metric misleads here: RMS
+image gradient is **not** a valid proxy for whether refinement helped. The pass
+simultaneously adds structured detail and cleans noise, and those cancel in the
+aggregate — 8 steps measures 1.003x against its input while looking obviously
+sharper side by side. Judge this stage visually.
 
 ## Error handling
 
