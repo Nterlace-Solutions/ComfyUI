@@ -26,6 +26,12 @@ PORT = 8199
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
+ACTIONS = {"run", "start", "stop", "reload"}
+
+
+def _domain() -> str:
+    return f"gui/{os.getuid()}"
+
 
 def load_registry() -> dict[str, dict]:
     """Registry keyed by id, with every path resolved against the repo root."""
@@ -130,6 +136,90 @@ async def put_config(request: web.Request) -> web.Response:
     return web.json_response({"ok": True, "values": jobcfg.load(job["id"])})
 
 
+async def get_schedule(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    model = panel_sched.parse(job["plist_path"])
+    editable = job["schedule_editable"] and model["mode"] != "unknown"
+    preview = ""
+    if editable:
+        try:
+            preview = panel_sched.render_trigger(model)
+        except panel_sched.ScheduleError:
+            editable = False
+    return web.json_response({
+        "schedule": model,
+        "editable": editable,
+        "preview": preview,
+    })
+
+
+async def preview_schedule(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    if not job["schedule_editable"]:
+        return _err(f"{job['title']}'s schedule is not editable from the panel")
+    try:
+        model = await request.json()
+        return web.json_response({"preview": panel_sched.render_trigger(model)})
+    except json.JSONDecodeError:
+        return _err("body is not valid JSON")
+    except panel_sched.ScheduleError as e:
+        return _err(str(e))
+
+
+async def put_schedule(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    if not job["schedule_editable"]:
+        return _err(f"{job['title']}'s schedule is not editable from the panel")
+    try:
+        model = await request.json()
+    except json.JSONDecodeError:
+        return _err("body is not valid JSON")
+    try:
+        result = panel_sched.install(job["plist_path"], model,
+                                     runner=request.app["runner"])
+    except panel_sched.ScheduleError as e:
+        return _err(str(e))
+    except OSError as e:
+        return _err(f"could not write the plist: {e}", 500)
+    return web.json_response({
+        "ok": True,
+        "backup": result["backup"],
+        "schedule": panel_sched.parse(job["plist_path"]),
+    })
+
+
+async def post_action(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    try:
+        action = (await request.json()).get("action")
+    except json.JSONDecodeError:
+        return _err("body is not valid JSON")
+    if action not in ACTIONS:
+        return _err(f"unknown action {action!r}; expected one of {sorted(ACTIONS)}")
+
+    runner = request.app["runner"]
+    label, target = job["label"], f"{_domain()}/{job['label']}"
+    installed = str(panel_sched.LAUNCH_AGENTS / f"{label}.plist")
+
+    if action == "run":
+        cmds = [["/bin/launchctl", "kickstart", "-k", target]]
+    elif action == "stop":
+        cmds = [["/bin/launchctl", "bootout", target]]
+    elif action == "start":
+        cmds = [["/bin/launchctl", "bootstrap", _domain(), installed]]
+    else:  # reload
+        cmds = [["/bin/launchctl", "bootout", target],
+                ["/bin/launchctl", "bootstrap", _domain(), installed]]
+
+    results = [runner(c, capture_output=True, text=True) for c in cmds]
+    failed = [r for r in results if r.returncode != 0]
+    # `bootout` on an already-stopped job is a normal outcome, not an error.
+    if failed and action != "stop":
+        last = failed[-1]
+        return _err(f"launchctl {action} failed: {(last.stderr or '').strip() or last.returncode}")
+    return web.json_response({"ok": True, "status": _status(runner, label)})
+
+
 async def index(request: web.Request) -> web.Response:
     return web.FileResponse(PANEL_DIR / "index.html")
 
@@ -144,6 +234,10 @@ def make_app(*, runner=subprocess.run) -> web.Application:
         web.get("/api/jobs/{job_id}/schema", get_schema),
         web.get("/api/jobs/{job_id}/config", get_config),
         web.put("/api/jobs/{job_id}/config", put_config),
+        web.get("/api/jobs/{job_id}/schedule", get_schedule),
+        web.put("/api/jobs/{job_id}/schedule", put_schedule),
+        web.post("/api/jobs/{job_id}/schedule/preview", preview_schedule),
+        web.post("/api/jobs/{job_id}/action", post_action),
     ])
     app.router.add_static("/static/", PANEL_DIR)
     return app

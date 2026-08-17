@@ -108,3 +108,70 @@ async def test_index_is_served(client):
     resp = await client.get("/")
     assert resp.status == 200
     assert "text/html" in resp.headers["Content-Type"]
+
+
+# --- schedule ----------------------------------------------------------------
+
+async def test_get_schedule_returns_the_parsed_model(client):
+    body = await (await client.get("/api/jobs/demotivator/schedule")).json()
+    assert body["schedule"]["mode"] == "hourly_at"
+    assert body["schedule"]["pause"] == {"from": "20:00", "to": "01:30"}
+    assert body["editable"] is True
+
+
+async def test_get_schedule_marks_comfyui_server_read_only(client):
+    body = await (await client.get("/api/jobs/comfyui-server/schedule")).json()
+    assert body["schedule"]["mode"] == "keepalive"
+    assert body["editable"] is False
+
+
+async def test_get_schedule_includes_a_preview_of_the_generated_xml(client):
+    body = await (await client.get("/api/jobs/demotivator/schedule")).json()
+    assert "<key>StartCalendarInterval</key>" in body["preview"]
+
+
+async def test_put_schedule_rejects_an_invalid_model(client):
+    resp = await client.put("/api/jobs/ideogram/schedule",
+                            json={"mode": "daily_at", "time": "99:99"})
+    assert resp.status == 400
+
+
+async def test_put_schedule_refuses_a_read_only_job(client):
+    resp = await client.put("/api/jobs/comfyui-server/schedule",
+                            json={"mode": "daily_at", "time": "03:00"})
+    assert resp.status == 400
+
+
+async def test_preview_endpoint_compiles_without_writing(client):
+    """A dry compile so the UI can show the XML before the user commits."""
+    resp = await client.post("/api/jobs/demotivator/schedule/preview",
+                             json={"mode": "hourly_at", "minute": 45, "pause": None})
+    body = await resp.json()
+    assert body["preview"].count("<dict>") == 24
+
+
+# --- actions -----------------------------------------------------------------
+
+async def test_run_action_kickstarts(client):
+    runner = client.app["runner"]
+    resp = await client.post("/api/jobs/ideogram/action", json={"action": "run"})
+    assert resp.status == 200
+    assert ["/bin/launchctl", "kickstart", "-k",
+            f"gui/{__import__('os').getuid()}/com.binaryveritas.ideogram"] in runner.calls
+
+
+async def test_stop_action_boots_out(client):
+    runner = client.app["runner"]
+    await client.post("/api/jobs/ideogram/action", json={"action": "stop"})
+    assert any("bootout" in c for c in runner.calls)
+
+
+async def test_unknown_action_is_rejected(client):
+    resp = await client.post("/api/jobs/ideogram/action", json={"action": "rm -rf /"})
+    assert resp.status == 400
+
+
+async def test_action_never_uses_a_shell(client):
+    runner = client.app["runner"]
+    await client.post("/api/jobs/ideogram/action", json={"action": "run"})
+    assert all(isinstance(c, list) for c in runner.calls)
