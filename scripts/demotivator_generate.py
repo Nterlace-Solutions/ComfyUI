@@ -27,16 +27,21 @@ from scripts.demo_quotes import pick_next  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402  (same Ideogram safety card)
 from scripts.bv_textcheck import has_any_text  # noqa: E402  (wordless-scene contract)
 from scripts.bv_logo import stamp, stamp_website  # noqa: E402  (same branding)
-from scripts.demo_text import MOODS, render_demotivator  # noqa: E402
+from scripts.demo_text import MOODS as _DEFAULT_MOODS, render_demotivator  # noqa: E402
+from scripts import jobcfg  # noqa: E402
+
+CFG = jobcfg.load("demotivator")
 
 SERVER = "http://127.0.0.1:8188"
 TEMPLATE = ROOT / "workflows" / "demotivator_api.json"
 IMG_DIR = ROOT / "output" / "Demotivator"
 LOGFILE = ROOT / "logs" / "demotivator.log"
-GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
-MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
+GEMMA = CFG.get("gemma", "gemma4_e4b_it_fp8_scaled.safetensors")
+MAX_ATTEMPTS = CFG.get("max_attempts", 4)  # re-roll past Ideogram's (false-positive) safety blocks
 
-SCENE_INSTRUCTION = (
+MOODS = CFG.get("moods", _DEFAULT_MOODS)
+
+SCENE_INSTRUCTION = CFG.get("scene_instruction", (
     "You design image scenes for grand, sincere motivational posters. Given a single "
     "subject, invent ONE striking, original, EARNEST scene that depicts it with real "
     "grandeur, beauty, and gravitas — as if for a genuine inspirational poster. Do NOT "
@@ -67,7 +72,7 @@ SCENE_INSTRUCTION = (
     '"medium": "<short>", "art_style": "<short>"}}, '
     '"compositional_deconstruction": {{"background": "<short>", "elements": []}}}}\n\n'
     'The subject this scene should depict: "{subject}"'
-)
+))
 
 FALLBACK_SCENE = {
     "high_level_description": "A serene mountain horizon at golden hour with soft drifting clouds.",
@@ -163,6 +168,23 @@ def build_caption(scene: dict) -> dict:
     return cap
 
 
+# width/height/steps live in the workflow template, not here, so a config
+# override patches the graph the same way the caption and seed already do.
+RENDER_NODES = {
+    "width": ("latent", "width"),
+    "height": ("latent", "height"),
+    "steps": ("scheduler", "steps"),
+}
+
+
+def apply_render_config(graph: dict, cfg: dict) -> dict:
+    """Patch template render settings from config. Missing nodes are skipped."""
+    for key, (node, field) in RENDER_NODES.items():
+        if key in cfg and node in graph:
+            graph[node].setdefault("inputs", {})[field] = cfg[key]
+    return graph
+
+
 def render_once(subject):
     """Generate one wordless image for the subject.
 
@@ -175,6 +197,7 @@ def render_once(subject):
         scene = copy.deepcopy(FALLBACK_SCENE)
     caption = build_caption(scene)
     graph = copy.deepcopy(json.load(open(TEMPLATE)))
+    apply_render_config(graph, CFG)
     graph["clip_encode"]["inputs"]["text"] = json.dumps(caption, ensure_ascii=False)
     graph["noise"]["inputs"]["noise_seed"] = random.randint(0, 2**63 - 1)
     try:

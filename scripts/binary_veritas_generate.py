@@ -26,22 +26,25 @@ from scripts.bv_quotes import pick_next  # noqa: E402
 from scripts.bv_blockcheck import is_blocked  # noqa: E402
 from scripts.bv_logo import stamp, stamp_website  # noqa: E402
 from scripts.bv_text import render_quote  # noqa: E402
+from scripts import jobcfg  # noqa: E402
+
+CFG = jobcfg.load("ideogram")
 
 SERVER = "http://127.0.0.1:8188"
 TEMPLATE = ROOT / "workflows" / "binary_veritas_api.json"
 IMG_DIR = ROOT / "output" / "BinaryVeritas"
 LOGFILE = ROOT / "logs" / "binary_veritas.log"
-GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
-MAX_ATTEMPTS = 4  # re-roll past Ideogram's (false-positive) safety blocks
+GEMMA = CFG.get("gemma", "gemma4_e4b_it_fp8_scaled.safetensors")
+MAX_ATTEMPTS = CFG.get("max_attempts", 4)  # re-roll past Ideogram's (false-positive) safety blocks
 
 # Typography moods for the PIL quote overlay (see scripts/bv_text.py). One is
 # chosen at random each successful render for hour-to-hour variety.
-MOODS = ["inspirational", "energetic", "calm", "retro"]
+MOODS = CFG.get("moods", ["inspirational", "energetic", "calm", "retro"])
 
 # Rotate the subject so gemma stops converging on "solitary ancient stone monument
 # in golden-hour mist" (that template was over-represented among safety-blocked
 # renders and made the posters repetitive). One is chosen at random each run.
-SUBJECT_POOL = [
+SUBJECT_POOL = CFG.get("subject_pool", [
     "a calm ocean or coastline under shifting light",
     "a still lake or river reflecting the sky",
     "a field of wildflowers or tall grass in a breeze",
@@ -62,9 +65,9 @@ SUBJECT_POOL = [
     "abstract flowing light, colour, or geometric forms",
     "a mountain range or valley at a fresh time of day",
     "a waterfall or misty gorge",
-]
+])
 
-SCENE_INSTRUCTION = (
+SCENE_INSTRUCTION = CFG.get("scene_instruction", (
     "You design image scenes for inspirational posters. Given a quote, invent ONE "
     "striking, original scene whose MOOD AND MEANING clearly match the quote — a "
     "viewer should feel the scene and the quote belong together (echo the quote's "
@@ -98,7 +101,7 @@ SCENE_INSTRUCTION = (
     '"medium": "<short>", "art_style": "<short>"}}, '
     '"compositional_deconstruction": {{"background": "<short>", "elements": []}}}}\n\n'
     'The quote this scene should suit: "{quote}"  -  {source}'
-)
+))
 
 FALLBACK_SCENE = {
     "high_level_description": "A serene mountain horizon at golden hour with soft drifting clouds.",
@@ -194,6 +197,23 @@ def build_caption(scene: dict) -> dict:
     return cap
 
 
+# width/height/steps live in the workflow template, not here, so a config
+# override patches the graph the same way the caption and seed already do.
+RENDER_NODES = {
+    "width": ("latent", "width"),
+    "height": ("latent", "height"),
+    "steps": ("scheduler", "steps"),
+}
+
+
+def apply_render_config(graph: dict, cfg: dict) -> dict:
+    """Patch template render settings from config. Missing nodes are skipped."""
+    for key, (node, field) in RENDER_NODES.items():
+        if key in cfg and node in graph:
+            graph[node].setdefault("inputs", {})[field] = cfg[key]
+    return graph
+
+
 def render_once(quote, source):
     """Generate one image (scene + quote). Return (filename, blocked_bool) or None."""
     scene = gen_scene(quote, source, random.randint(0, 2**31 - 1), random.choice(SUBJECT_POOL))
@@ -201,6 +221,7 @@ def render_once(quote, source):
         scene = copy.deepcopy(FALLBACK_SCENE)
     caption = build_caption(scene)
     graph = copy.deepcopy(json.load(open(TEMPLATE)))
+    apply_render_config(graph, CFG)
     graph["clip_encode"]["inputs"]["text"] = json.dumps(caption, ensure_ascii=False)
     graph["noise"]["inputs"]["noise_seed"] = random.randint(0, 2**63 - 1)
     try:

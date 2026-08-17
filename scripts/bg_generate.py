@@ -25,6 +25,9 @@ import scripts.bg_comfy as comfy  # noqa: E402
 import scripts.bg_contact as bgc  # noqa: E402
 import scripts.bg_prompt as bgp  # noqa: E402
 import scripts.bg_tiles as bt  # noqa: E402
+from scripts import jobcfg  # noqa: E402
+
+CFG = jobcfg.load("background")
 
 BASE_TEMPLATE = ROOT / "workflows" / "background" / "bg_base_api.json"
 TILE_TEMPLATE = ROOT / "workflows" / "background" / "bg_tile_i2i_api.json"
@@ -33,20 +36,20 @@ LOGFILE = ROOT / "logs" / "background.log"
 # The display wall: six 2560x1440 monitors, three wide by two tall.
 TARGET_W = 7680
 TARGET_H = 2880
-BASE_W = 1920
-BASE_H = 720
+BASE_W = CFG.get("base_width", 1920)
+BASE_H = CFG.get("base_height", 720)
 
 # Deliberately carries no compositional content. Refining a tile with the full
 # scene prompt is the standard failure mode of this technique — a tile holding
 # only empty sky, told "space battle", hallucinates a warship into it.
-TILE_PROMPT = "sharp focus, fine natural texture, crisp detail, high quality"
+TILE_PROMPT = CFG.get("tile_prompt", "sharp focus, fine natural texture, crisp detail, high quality")
 
 # Poll ceiling per tile, in 5s intervals. A tile itself takes ~95s, but it can
 # sit behind another job's render: an observed demotivator collision held the
 # queue for 23 minutes. A 600s ceiling threw away two tiles that the server had
 # very likely already finished, so this is set far above the happy path. It only
 # costs anything when something is already wrong.
-TILE_POLL_TRIES = 480  # 40 minutes
+TILE_POLL_TRIES = CFG.get("tile_poll_tries", 480)  # 40 minutes
 
 
 def log(msg: str) -> None:
@@ -274,10 +277,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("prompt", nargs="?", default=None)
     p.add_argument("--seed", type=int, default=None)
-    p.add_argument("--steps", type=int, default=8)
-    p.add_argument("--denoise", type=float, default=bt.DENOISE_HI)
-    p.add_argument("--tile", type=int, default=bt.TILE)
-    p.add_argument("--overlap", type=int, default=bt.OVERLAP)
+    p.add_argument("--steps", type=int, default=CFG.get("steps", 8))
+    p.add_argument("--denoise", type=float, default=CFG.get("denoise", bt.DENOISE_HI))
+    p.add_argument("--tile", type=int, default=CFG.get("tile", bt.TILE))
+    p.add_argument("--overlap", type=int, default=CFG.get("overlap", bt.OVERLAP))
     p.add_argument("--width", type=int, default=BASE_W)
     p.add_argument("--height", type=int, default=BASE_H)
     p.add_argument("--tile-prompt", default=TILE_PROMPT)
@@ -286,7 +289,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--png", action="store_true")
     p.add_argument("--keep-intermediates", action="store_true")
     p.add_argument("--out", default=str(ROOT / "output" / "Backgrounds" / "manual"))
-    p.add_argument("--prune", type=int, default=0,
+    p.add_argument("--prune", type=int, default=CFG.get("prune", 0),
                    help="keep only the newest N outputs in --out (0 = never prune)")
     p.add_argument("--edit", default=None, help="path to an existing image to edit")
     p.add_argument("--region", default=None,

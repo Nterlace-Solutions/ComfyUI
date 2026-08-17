@@ -14,10 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import scripts.bg_comfy as comfy  # noqa: E402
+from scripts import jobcfg  # noqa: E402
 
-GEMMA = "gemma4_e4b_it_fp8_scaled.safetensors"
+CFG = jobcfg.load("background")
 
-SUBJECT_POOL = [
+GEMMA = CFG.get("gemma", "gemma4_e4b_it_fp8_scaled.safetensors")
+
+SUBJECT_POOL = CFG.get("subject_pool", [
     "an enormous space battle between capital ships above a ringed planet",
     "a fleet of warships emerging from a glowing nebula",
     "a vast futuristic city at dusk seen from a high vantage point",
@@ -34,14 +37,14 @@ SUBJECT_POOL = [
     "a lighthouse coast under an aurora",
     "an alien jungle with immense trees and shafts of light",
     "a desert of dunes with a distant caravan and long shadows",
-]
+])
 
 FALLBACK = (
     "a vast futuristic city at dusk seen from a high vantage point, "
     "wide panoramic view, immense depth, rich colour, no text"
 )
 
-INSTRUCTION = (
+INSTRUCTION = CFG.get("instruction", (
     "You write image prompts for an extremely wide panoramic wallpaper that "
     "spans six monitors (aspect ratio 8:3). Given a subject, write ONE vivid "
     "prompt of 30 to 60 words describing that scene.\n\n"
@@ -53,7 +56,7 @@ INSTRUCTION = (
     "- The scene must contain NO text, words, letters, numbers, signage, logos "
     "or typography of any kind. End the prompt with 'no text'.\n"
     "- Output ONLY the prompt itself. No preamble, no quotes, no explanation."
-)
+))
 
 # Below this many characters, gemma clearly did not answer the question.
 MIN_PROMPT_CHARS = 20
