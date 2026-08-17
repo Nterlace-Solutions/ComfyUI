@@ -207,14 +207,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 const PROMPT_TYPES = new Set(['template']);
 
-// Field types whose fieldInput() output already builds its own per-option
-// <label> elements (multiselect: one <label> per checkbox). Wrapping a field
-// like that in another <label> would nest <label> inside <label> -- invalid
-// HTML that breaks click-to-focus, since a click on one option's text could
-// land on the wrong control. Those field types get a plain <div class="field">
-// wrapper instead, styled the same as <label> in style.css; every other field
-// type keeps the single <label> wrapping its single control.
-const OWN_LABEL_TYPES = new Set(['multiselect']);
+// Field types whose fieldInput() output contains more than one focusable or
+// labelable control: multiselect builds one <label> per checkbox (so an outer
+// <label> would nest <label> inside <label> -- invalid HTML); list[str]
+// builds a text input plus a remove button per row, plus an add button (so an
+// outer <label> would own several controls at once, with undefined
+// click-to-focus target). Either way a click meant for one control can land
+// on the wrong one. Those field types get a plain <div class="field">
+// wrapper instead, styled the same as <label> in style.css -- each of their
+// own inner controls keeps an accessible name some other way (list[str]'s
+// row inputs get an explicit aria-label; multiselect's checkboxes keep their
+// own per-option <label>). Every other field type keeps the single <label>
+// wrapping its single control.
+const OWN_LABEL_TYPES = new Set(['multiselect', 'list[str]']);
 
 function fieldInput(field, value) {
   const current = value === undefined ? field.default : value;
@@ -242,9 +247,12 @@ function fieldInput(field, value) {
     )));
   }
   if (field.type === 'list[str]') {
+    // No owning <label> here (see OWN_LABEL_TYPES), so each row's input needs
+    // its own accessible name instead of inheriting one from a wrapper.
+    const rowName = field.label || field.key;
     const rows = el('div', { class: 'list-rows' });
     const addRow = (text) => rows.append(el('div', { class: 'list-row' },
-      el('input', { type: 'text', value: text }),
+      el('input', { type: 'text', value: text, 'aria-label': rowName }),
       el('button', {
         class: 'action', text: '−',
         onclick: (ev) => { ev.preventDefault(); ev.target.closest('.list-row').remove(); },
@@ -263,7 +271,17 @@ function readInput(field, wrapper) {
   if (field.type === 'template' || field.type === 'text') {
     return wrapper.querySelector('textarea').value;
   }
-  if (field.type === 'int') return parseInt(wrapper.querySelector('input').value, 10);
+  if (field.type === 'int') {
+    // Number(), not parseInt(): parseInt truncates "100.5" to 100 with no
+    // trace a decimal was ever typed. This panel must never silently change
+    // what was typed -- Number() keeps the decimal so jobcfg._check_field
+    // rejects it by name ("expected a whole number") instead. An emptied
+    // input stays "" -> Number("") is 0, NOT NaN, so that case is guarded
+    // explicitly to keep the previous NaN -> JSON null -> clean backend
+    // rejection behaviour for a blanked-out field.
+    const raw = wrapper.querySelector('input').value;
+    return raw === '' ? NaN : Number(raw);
+  }
   if (field.type === 'float') return parseFloat(wrapper.querySelector('input').value);
   if (field.type === 'bool') return wrapper.querySelector('input').checked;
   if (field.type === 'multiselect') {
@@ -295,8 +313,8 @@ async function renderFields(root, group) {
       el('span', { class: 'name', text: field.label || field.key }),
       field.help ? el('span', { class: 'help', text: field.help }) : null,
     ];
-    // See OWN_LABEL_TYPES above: a field whose input renders its own
-    // per-option <label>s must not be wrapped in a <label> itself.
+    // See OWN_LABEL_TYPES above: a field whose input holds more than one
+    // focusable control must not be wrapped in a <label> itself.
     const wrapper = OWN_LABEL_TYPES.has(field.type)
       ? el('div', { class: 'field' }, ...heading, input)
       : el('label', {}, ...heading, input);
@@ -417,9 +435,14 @@ function scheduleForm(model, onChange) {
           }, m.label)))),
       fields,
     );
-    wrap.addEventListener('input', onChange);
   };
   rebuild(MODES.some((m) => m.id === model.mode) ? model.mode : 'daily_at');
+  // Registered once, here, rather than at the end of every rebuild(): 'input'
+  // is delegated on `wrap` itself (which rebuild() never replaces, only its
+  // children), so one registration keeps catching every field's input across
+  // every future mode switch. Re-registering inside rebuild on every switch
+  // measurably doubled the resulting schedule/preview calls per switch.
+  wrap.addEventListener('input', onChange);
   return wrap;
 }
 
