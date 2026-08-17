@@ -52,6 +52,11 @@ def load_schema(job_id: str) -> dict:
         raise ConfigError(f"no schema for job {job_id!r}") from e
     except json.JSONDecodeError as e:
         raise ConfigError(f"schema for {job_id!r} is not valid JSON: {e}") from e
+    except OSError as e:
+        # e.g. schema.json is a directory, or unreadable due to permissions.
+        # Still a schema problem from the caller's point of view, so it stays
+        # a ConfigError rather than leaking a raw OSError subclass.
+        raise ConfigError(f"schema for {job_id!r} is unreadable: {e}") from e
     fields = schema.get("fields")
     if not isinstance(fields, list):
         raise ConfigError(f"schema for {job_id!r} has no 'fields' list")
@@ -191,6 +196,12 @@ def save(job_id: str, values: dict) -> Path:
         shutil.copy2(path, BACKUP_DIR / f"{job_id}.{stamp}.json")
 
     tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(cleaned, indent=2, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
+    try:
+        tmp.write_text(json.dumps(cleaned, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, path)
+    finally:
+        # On success os.replace already moved tmp to path, so this is a no-op.
+        # On any failure (partial write, failed replace) it clears the orphan
+        # instead of leaving a `.json.tmp` behind for the next run to trip on.
+        tmp.unlink(missing_ok=True)
     return path

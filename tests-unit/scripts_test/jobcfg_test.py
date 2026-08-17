@@ -76,10 +76,26 @@ def test_template_accepts_doubled_braces_and_the_declared_placeholder():
     assert jc.validate(SCHEMA, {"instruction": value}) == {"instruction": value}
 
 
-def test_template_rejects_a_lone_brace():
-    """A single brace inside the embedded JSON example is the likeliest typo."""
+def test_template_rejects_an_undoubled_json_example():
+    """Regression name note: this is brace-BALANCED (one '{', one '}'), so it
+    is rejected by the unknown-placeholder branch, not the unbalanced-brace
+    branch below — string.Formatter parses `{"k": "v"}` as a replacement
+    field named `"k"` (colon starts the format spec), which is simply not a
+    declared placeholder. Kept because it is real, useful coverage of a
+    likely authoring mistake; see test_template_rejects_a_genuinely_unbalanced_brace
+    for the actual brace-parsing failure mode.
+    """
     with pytest.raises(jc.ConfigError, match="instruction"):
         jc.validate(SCHEMA, {"instruction": 'Output {"k": "v"} for {subject}.'})
+
+
+def test_template_rejects_a_genuinely_unbalanced_brace():
+    """A dropped closing brace is the exact typo the design calls out as the
+    likeliest one: it makes string.Formatter().parse raise ValueError, which
+    _check_field re-raises as a ConfigError naming the brace problem.
+    """
+    with pytest.raises(jc.ConfigError, match="unbalanced brace"):
+        jc.validate(SCHEMA, {"instruction": "Draw {subject"})
 
 
 def test_template_rejects_an_undeclared_placeholder():
@@ -135,6 +151,26 @@ def test_load_returns_empty_for_unknown_job(tmp_path, monkeypatch):
     assert jc.load("no-such-job") == {}
 
 
+def test_load_returns_empty_when_schema_is_a_directory(tmp_path, monkeypatch):
+    """schema.json being a directory (bad deploy, stray mkdir, etc.) must not
+    escape load() as a raw IsADirectoryError/PermissionError — those are
+    OSError subclasses that read_text() raises, and load() must swallow them
+    same as any other unreadable-schema case.
+    """
+    job = tmp_path / "demo"
+    job.mkdir()
+    (job / "schema.json").mkdir()
+    (job / "config.json").write_text("{}")
+    monkeypatch.setattr(jc, "JOBS_DIR", tmp_path)
+    assert jc.load("demo") == {}
+
+
+def test_load_returns_empty_when_config_is_a_directory(tmp_path, monkeypatch):
+    job = _write_job(tmp_path, monkeypatch, SCHEMA, None)
+    (job / "config.json").mkdir()
+    assert jc.load("demo") == {}
+
+
 # --- save(): atomic, backed up ----------------------------------------------
 
 def test_save_writes_and_reloads(tmp_path, monkeypatch):
@@ -167,6 +203,26 @@ def test_save_leaves_no_temp_file_behind(tmp_path, monkeypatch):
     monkeypatch.setattr(jc, "BACKUP_DIR", tmp_path / "backups")
     jc.save("demo", {"max_attempts": 7})
     assert sorted(p.name for p in job.iterdir()) == ["config.json", "schema.json"]
+
+
+def test_save_leaves_no_temp_file_behind_when_replace_fails(tmp_path, monkeypatch):
+    """A failed os.replace (disk full, cross-device, permissions, ...) must
+    not orphan a `.json.tmp` next to config.json, and must not touch the
+    config.json that was already there.
+    """
+    job = _write_job(tmp_path, monkeypatch, SCHEMA, '{"max_attempts": 2}')
+    monkeypatch.setattr(jc, "BACKUP_DIR", tmp_path / "backups")
+
+    def _boom(*_args, **_kwargs):
+        raise OSError("simulated replace failure")
+
+    monkeypatch.setattr(jc.os, "replace", _boom)
+
+    with pytest.raises(OSError):
+        jc.save("demo", {"max_attempts": 7})
+
+    assert sorted(p.name for p in job.iterdir()) == ["config.json", "schema.json"]
+    assert json.loads((job / "config.json").read_text()) == {"max_attempts": 2}
 
 
 def test_defaults_returns_every_field(tmp_path, monkeypatch):
