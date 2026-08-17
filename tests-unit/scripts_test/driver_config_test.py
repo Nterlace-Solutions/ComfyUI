@@ -14,8 +14,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_shipped_configs_are_empty_so_constants_are_unchanged():
-    """Guards the migration itself: with {} on disk, nothing may have moved."""
-    assert json.loads((ROOT / "jobs" / "ideogram" / "config.json").read_text()) == {}
+    """Guards the migration itself: jobs/*/config.json is gitignored (a saved
+    setting must never be reverted by a checkout/stash/rebase), so a fresh
+    clone has no config.json at all -- jobcfg.load() treats that identically
+    to an empty one. If a config.json exists locally (e.g. from a save made
+    on this machine), it's still asserted empty so this test can't pass on a
+    machine that has silently drifted from the driver defaults it's guarding.
+    """
+    config_path = ROOT / "jobs" / "ideogram" / "config.json"
+    if config_path.exists():
+        assert json.loads(config_path.read_text()) == {}
     assert bv.MAX_ATTEMPTS == 4
     assert bv.MOODS == ["inspirational", "energetic", "calm", "retro"]
     assert len(bv.SUBJECT_POOL) == 20

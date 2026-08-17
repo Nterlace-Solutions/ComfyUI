@@ -29,3 +29,9 @@ uv.lock
 /logs/
 /output/BinaryVeritas/
 /gallery/
+
+# Job panel: per-job config holds only non-default keys, is saved live by the
+# panel on this machine, and must never be reverted by a git checkout/stash/
+# rebase out from under a running job. schema.json and registry.json stay
+# tracked; a missing config.json already means "all defaults".
+/jobs/*/config.json
