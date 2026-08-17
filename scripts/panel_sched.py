@@ -115,7 +115,7 @@ def parse(path: Path) -> dict:
         if data.get("KeepAlive"):
             throttle = data.get("ThrottleInterval")
             return {"mode": "keepalive", "throttle": int(throttle) if throttle else None}
-    except ScheduleError as e:
+    except (ScheduleError, ValueError, TypeError) as e:
         return {"mode": "unknown", "raw": str(e)}
 
     return {"mode": "unknown", "raw": "no recognised trigger key"}
