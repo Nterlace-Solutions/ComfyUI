@@ -10,13 +10,14 @@ aiohttp is used because ComfyUI already depends on it; nothing new is installed.
 import asyncio
 import json
 import os
+import random
 import re
 import subprocess
 from pathlib import Path
 
 from aiohttp import web
 
-from scripts import jobcfg, panel_sched
+from scripts import jobcfg, panel_preview, panel_sched
 
 ROOT = Path(__file__).resolve().parent.parent
 PANEL_DIR = ROOT / "panel"
@@ -24,6 +25,9 @@ REGISTRY_PATH = ROOT / "jobs" / "registry.json"
 
 HOST = "127.0.0.1"  # never 0.0.0.0 — see the module docstring
 PORT = 8199
+
+PREVIEW_POLL_SECONDS = 5
+PREVIEW_MAX_WAIT = 180  # gemma alone is fast; this only matters behind a busy queue
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -138,6 +142,54 @@ async def put_config(request: web.Request) -> web.Response:
     except jobcfg.ConfigError as e:
         return _err(str(e))
     return web.json_response({"ok": True, "values": jobcfg.load(job["id"])})
+
+
+async def post_preview(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    if not job["editable"]:
+        return _err(f"{job['title']} has no prompt to preview", 404)
+    try:
+        values = await request.json()
+    except json.JSONDecodeError:
+        return _err("body is not valid JSON")
+
+    try:
+        graph = panel_preview.build_graph(job["id"], values, seed=random.randint(0, 2**31 - 1))
+    except jobcfg.ConfigError as e:
+        return _err(str(e))
+
+    try:
+        pid = await asyncio.to_thread(panel_preview.submit, graph)
+    except OSError as e:
+        return _err(f"ComfyUI is not reachable at {panel_preview.SERVER} ({e})", 502)
+
+    waited = 0
+    while waited < PREVIEW_MAX_WAIT:
+        await asyncio.sleep(PREVIEW_POLL_SECONDS)
+        waited += PREVIEW_POLL_SECONDS
+        try:
+            outputs = await asyncio.to_thread(panel_preview.fetch, pid)
+        except RuntimeError as e:
+            return _err(str(e), 502)
+        except OSError as e:
+            return _err(f"lost contact with ComfyUI ({e})", 502)
+        if outputs:
+            text = (outputs.get("out", {}).get("text") or [""])[0]
+            try:
+                parsed = json.loads(text)
+            except json.JSONDecodeError:
+                parsed = None
+            return web.json_response({
+                "prompt": graph["gen"]["inputs"]["prompt"],
+                "text": text,
+                "parsed": parsed,
+            })
+
+    return _err(
+        f"no result after {PREVIEW_MAX_WAIT}s — the ComfyUI queue is probably busy "
+        f"with a render",
+        504,
+    )
 
 
 async def get_schedule(request: web.Request) -> web.Response:
@@ -357,6 +409,7 @@ def make_app(*, runner=subprocess.run, registry=None) -> web.Application:
         web.get("/api/jobs/{job_id}/schema", get_schema),
         web.get("/api/jobs/{job_id}/config", get_config),
         web.put("/api/jobs/{job_id}/config", put_config),
+        web.post("/api/jobs/{job_id}/preview", post_preview),
         web.get("/api/jobs/{job_id}/schedule", get_schedule),
         web.put("/api/jobs/{job_id}/schedule", put_schedule),
         web.post("/api/jobs/{job_id}/schedule/preview", preview_schedule),
