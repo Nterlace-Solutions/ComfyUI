@@ -1,0 +1,125 @@
+{
+  "fields": [
+    {
+      "key": "instruction",
+      "type": "template",
+      "rows": 18,
+      "placeholders": [
+        "subject"
+      ],
+      "label": "Prompt instruction",
+      "help": "Sent to gemma; it returns a 30-60 word wallpaper prompt.",
+      "default": "You write image prompts for an extremely wide panoramic wallpaper that spans six monitors (aspect ratio 8:3). Given a subject, write ONE vivid prompt of 30 to 60 words describing that scene.\n\nUse THIS subject: {subject}\n\nRequirements:\n- Wide, deep perspective with interest distributed across the whole frame, not concentrated in the centre.\n- Be specific about light, weather, colour and scale.\n- The scene must contain NO text, words, letters, numbers, signage, logos or typography of any kind. End the prompt with 'no text'.\n- Output ONLY the prompt itself. No preamble, no quotes, no explanation."
+    },
+    {
+      "key": "subject_pool",
+      "type": "list[str]",
+      "min_items": 1,
+      "label": "Subject pool",
+      "default": [
+        "an enormous space battle between capital ships above a ringed planet",
+        "a fleet of warships emerging from a glowing nebula",
+        "a vast futuristic city at dusk seen from a high vantage point",
+        "a neon megacity in rain, layered elevated roadways receding to the horizon",
+        "a sprawling farmhouse and plantation across rolling cultivated fields",
+        "an old farmhouse with barns and orchards under an immense sky",
+        "a colossal orbital shipyard assembling a starship",
+        "a ruined megastructure half-buried in desert sand",
+        "an abandoned arcology overgrown with forest",
+        "a coastal city at night seen from across the water",
+        "a canyon system at golden hour with a river far below",
+        "a mountain range above a sea of cloud at sunrise",
+        "a terraced valley of rice paddies stepping down to a river",
+        "a lighthouse coast under an aurora",
+        "an alien jungle with immense trees and shafts of light",
+        "a desert of dunes with a distant caravan and long shadows"
+      ]
+    },
+    {
+      "key": "tile_prompt",
+      "type": "text",
+      "rows": 2,
+      "label": "Tile refine prompt",
+      "help": "Deliberately carries no compositional content. Giving a tile the full scene prompt makes an empty-sky tile hallucinate the subject.",
+      "default": "sharp focus, fine natural texture, crisp detail, high quality"
+    },
+    {
+      "key": "base_width",
+      "type": "int",
+      "min": 512,
+      "max": 4096,
+      "step": 16,
+      "label": "Base width",
+      "help": "Base render, upscaled 4x to the 7680x2880 wall.",
+      "default": 1920
+    },
+    {
+      "key": "base_height",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 16,
+      "label": "Base height",
+      "default": 720
+    },
+    {
+      "key": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "label": "Sampler steps",
+      "default": 8
+    },
+    {
+      "key": "denoise",
+      "type": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "label": "Tile denoise",
+      "default": 0.25
+    },
+    {
+      "key": "tile",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 64,
+      "label": "Tile size",
+      "default": 1024
+    },
+    {
+      "key": "overlap",
+      "type": "int",
+      "min": 0,
+      "max": 512,
+      "step": 16,
+      "label": "Tile overlap",
+      "default": 128
+    },
+    {
+      "key": "prune",
+      "type": "int",
+      "min": 0,
+      "max": 365,
+      "label": "Keep N outputs",
+      "help": "0 keeps everything. The launchd agent passes 30.",
+      "default": 30
+    },
+    {
+      "key": "tile_poll_tries",
+      "type": "int",
+      "min": 60,
+      "max": 1200,
+      "label": "Tile poll ceiling",
+      "help": "5s intervals. 480 = 40 min. High on purpose: a tile can sit behind another job's render.",
+      "default": 480
+    },
+    {
+      "key": "gemma",
+      "type": "str",
+      "label": "Prompt model",
+      "help": "CLIP/text model used to write the scene. Must exist in models/text_encoders.",
+      "default": "gemma4_e4b_it_fp8_scaled.safetensors"
+    }
+  ]
+}

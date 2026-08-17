@@ -1,0 +1,59 @@
+{
+  "jobs": [
+    {
+      "id": "ideogram",
+      "label": "com.binaryveritas.ideogram",
+      "title": "Binary Veritas",
+      "driver": "scripts/binary_veritas_generate.py",
+      "plist": "launchd/com.binaryveritas.ideogram.plist",
+      "logs": ["logs/binary_veritas.log", "logs/launchd.out.log", "logs/launchd.err.log"],
+      "output_dir": "output/BinaryVeritas",
+      "editable": true,
+      "schedule_editable": true
+    },
+    {
+      "id": "demotivator",
+      "label": "com.binaryveritas.demotivator",
+      "title": "Demotivator",
+      "driver": "scripts/demotivator_generate.py",
+      "plist": "launchd/com.binaryveritas.demotivator.plist",
+      "logs": ["logs/demotivator.log", "logs/demotivator.launchd.out.log", "logs/demotivator.launchd.err.log"],
+      "output_dir": "output/Demotivator",
+      "editable": true,
+      "schedule_editable": true
+    },
+    {
+      "id": "background",
+      "label": "com.binaryveritas.background",
+      "title": "Monitor Wall Background",
+      "driver": "scripts/bg_generate.py",
+      "plist": "launchd/com.binaryveritas.background.plist",
+      "logs": ["logs/background.log", "logs/background.launchd.out.log", "logs/background.launchd.err.log"],
+      "output_dir": "output/Backgrounds/nightly",
+      "editable": true,
+      "schedule_editable": true
+    },
+    {
+      "id": "gallery",
+      "label": "com.binaryveritas.gallery",
+      "title": "Gallery Builder",
+      "driver": "scripts/bv_build_gallery.py",
+      "plist": "launchd/com.binaryveritas.gallery.plist",
+      "logs": ["logs/gallery.out.log", "logs/gallery.err.log"],
+      "output_dir": null,
+      "editable": false,
+      "schedule_editable": true
+    },
+    {
+      "id": "comfyui-server",
+      "label": "com.binaryveritas.comfyui-server",
+      "title": "ComfyUI Server",
+      "driver": null,
+      "plist": "launchd/com.binaryveritas.comfyui-server.plist",
+      "logs": ["logs/comfyui-server.err.log", "logs/comfyui-server.out.log"],
+      "output_dir": null,
+      "editable": false,
+      "schedule_editable": false
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "fields": [
+    {
+      "key": "scene_instruction",
+      "type": "template",
+      "rows": 22,
+      "placeholders": [
+        "quote",
+        "source",
+        "subject"
+      ],
+      "label": "Scene instruction",
+      "help": "Sent to gemma. Literal braces must be doubled: {{\"k\": \"v\"}}.",
+      "default": "You design image scenes for inspirational posters. Given a quote, invent ONE striking, original scene whose MOOD AND MEANING clearly match the quote — a viewer should feel the scene and the quote belong together (echo the quote's metaphor, emotion, or subject). Use THIS subject as a starting point and bend it to fit the quote's meaning: {subject}. Make it fresh and specific — do NOT default to a lone ancient stone monument, archway, or lantern (those are overused).\nVary the LIGHTING too — not always dramatic rim light or chiaroscuro; freely use soft daylight, blue hour, bright overcast, clear midday, or colourful skies. Keep a cohesive premium look with rich depth and tasteful colour, and leave calm, uncluttered negative space in the UPPER portion of the frame (a quote is overlaid there later).\n\nCRITICAL — the scene must contain NO text, words, letters, numbers, signage, captions, labels, logos, or typography of any kind. It is a pure wordless image.\n\nIMPORTANT — follow these rules so the image is never refused by the model's safety filter:\n- Use people SPARINGLY. Most scenes should be pure landscape or nature with no figure at all. Include a person ONLY when it genuinely fits the quote's meaning — and then keep them rare, tiny, distant, and silhouetted within a larger landscape, never a close-up (a large or arbitrary figure creates a literal story that clashes with the quote). No faces, portraits, or photorealistic human anatomy, and no words like brain, eye, body, flesh, skin, bare, tight, chest.\n- No violent or destructive metaphors. Avoid explode, shatter, smash, burst, pierce, slash, bleed, blood, die, wound, strike, crack, broken, sever — use calm synonyms (e.g. 'broken glass' -> 'glass pattern'; 'light piercing' -> 'light shining through').\n- Never name a real person, public figure, celebrity, company, brand, or trademark.\n- Use plain, simple, concrete vocabulary and keep every field short; over-elaborate prompts confuse the filter. Keep everything gentle, wholesome, and safe-for-work.\n\nOutput ONLY one minified JSON object - no markdown, no code fences, no commentary - with exactly these keys:\n{{\"high_level_description\": \"<one sentence describing the scene>\", \"style_description\": {{\"aesthetics\": \"<short>\", \"lighting\": \"<short>\", \"medium\": \"<short>\", \"art_style\": \"<short>\"}}, \"compositional_deconstruction\": {{\"background\": \"<short>\", \"elements\": []}}}}\n\nThe quote this scene should suit: \"{quote}\"  -  {source}"
+    },
+    {
+      "key": "subject_pool",
+      "type": "list[str]",
+      "min_items": 1,
+      "label": "Subject pool",
+      "help": "One is drawn per run. A pool stops gemma converging on one template.",
+      "default": [
+        "a calm ocean or coastline under shifting light",
+        "a still lake or river reflecting the sky",
+        "a field of wildflowers or tall grass in a breeze",
+        "a forest clearing with light filtering through leaves",
+        "rolling hills or meadows under a wide sky",
+        "a desert with dunes and long soft shadows",
+        "snow-covered pines or a quiet winter landscape",
+        "autumn foliage in warm colour",
+        "a dramatic sky: clouds, aurora, or a sunbeam break",
+        "a starry night sky or the cosmos",
+        "gentle rain or morning dew on plants",
+        "a single tree of a specific kind in an open landscape",
+        "a winding trail or open road into the distance",
+        "a lighthouse or small boat by the sea",
+        "a tranquil garden or blossoming branch",
+        "still life: an open book, a candle, a compass, a key, a feather",
+        "a bird or deer or other gentle animal in nature",
+        "abstract flowing light, colour, or geometric forms",
+        "a mountain range or valley at a fresh time of day",
+        "a waterfall or misty gorge"
+      ]
+    },
+    {
+      "key": "moods",
+      "type": "multiselect",
+      "min_items": 1,
+      "options": [
+        "inspirational",
+        "energetic",
+        "calm",
+        "retro"
+      ],
+      "label": "Typography moods",
+      "help": "PIL quote overlay style, chosen at random per successful render.",
+      "default": [
+        "inspirational",
+        "energetic",
+        "calm",
+        "retro"
+      ]
+    },
+    {
+      "key": "max_attempts",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "label": "Max attempts",
+      "help": "Re-rolls past Ideogram's false-positive safety blocks.",
+      "default": 4
+    },
+    {
+      "key": "width",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 16,
+      "label": "Width",
+      "default": 832
+    },
+    {
+      "key": "height",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 16,
+      "label": "Height",
+      "default": 1472
+    },
+    {
+      "key": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "label": "Sampler steps",
+      "default": 28
+    },
+    {
+      "key": "gemma",
+      "type": "str",
+      "label": "Scene model",
+      "help": "CLIP/text model used to write the scene. Must exist in models/text_encoders.",
+      "default": "gemma4_e4b_it_fp8_scaled.safetensors"
+    }
+  ]
+}

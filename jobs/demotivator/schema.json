@@ -1,0 +1,75 @@
+{
+  "fields": [
+    {
+      "key": "scene_instruction",
+      "type": "template",
+      "rows": 22,
+      "placeholders": [
+        "subject"
+      ],
+      "label": "Scene instruction",
+      "help": "Sent to gemma. Literal braces must be doubled: {{\"k\": \"v\"}}.",
+      "default": "You design image scenes for grand, sincere motivational posters. Given a single subject, invent ONE striking, original, EARNEST scene that depicts it with real grandeur, beauty, and gravitas — as if for a genuine inspirational poster. Do NOT make the scene ironic, silly, sad, or jokey; render it beautifully and sincerely. Use THIS subject as the anchor and make it fresh and specific: {subject}.\nVary the LIGHTING — soft daylight, blue hour, bright overcast, clear midday, golden hour, or colourful skies. Keep a cohesive premium look with rich depth and tasteful colour, and leave calm, uncluttered negative space in the UPPER portion of the frame (a title is overlaid there later).\n\nCRITICAL — the scene must contain NO text, words, letters, numbers, signage, captions, labels, logos, or typography of any kind. It is a pure wordless image.\n\nIMPORTANT — follow these rules so the image is never refused by the model's safety filter:\n- Use people SPARINGLY. Most scenes should be pure landscape or nature with no figure at all. Include a person ONLY when the subject genuinely requires one — and then keep them rare, tiny, distant, and silhouetted within a larger landscape, never a close-up. No faces, portraits, or photorealistic human anatomy, and no words like brain, eye, body, flesh, skin, bare, tight, chest.\n- No violent or destructive metaphors. Avoid explode, shatter, smash, burst, pierce, slash, bleed, blood, die, wound, strike, crack, broken, sever — use calm synonyms.\n- Never name a real person, public figure, celebrity, company, brand, or trademark.\n- Use plain, simple, concrete vocabulary and keep every field short; over-elaborate prompts confuse the filter. Keep everything gentle, wholesome, and safe-for-work.\n\nOutput ONLY one minified JSON object - no markdown, no code fences, no commentary - with exactly these keys:\n{{\"high_level_description\": \"<one sentence describing the scene>\", \"style_description\": {{\"aesthetics\": \"<short>\", \"lighting\": \"<short>\", \"medium\": \"<short>\", \"art_style\": \"<short>\"}}, \"compositional_deconstruction\": {{\"background\": \"<short>\", \"elements\": []}}}}\n\nThe subject this scene should depict: \"{subject}\""
+    },
+    {
+      "key": "moods",
+      "type": "multiselect",
+      "min_items": 1,
+      "options": [
+        "classic",
+        "cinematic",
+        "vintage",
+        "stark"
+      ],
+      "label": "Typography moods",
+      "default": [
+        "classic",
+        "cinematic",
+        "vintage",
+        "stark"
+      ]
+    },
+    {
+      "key": "max_attempts",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "label": "Max attempts",
+      "help": "Re-rolls past Ideogram's false-positive safety blocks.",
+      "default": 4
+    },
+    {
+      "key": "width",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 16,
+      "label": "Width",
+      "default": 832
+    },
+    {
+      "key": "height",
+      "type": "int",
+      "min": 256,
+      "max": 2048,
+      "step": 16,
+      "label": "Height",
+      "default": 1472
+    },
+    {
+      "key": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "label": "Sampler steps",
+      "default": 28
+    },
+    {
+      "key": "gemma",
+      "type": "str",
+      "label": "Scene model",
+      "help": "CLIP/text model used to write the scene. Must exist in models/text_encoders.",
+      "default": "gemma4_e4b_it_fp8_scaled.safetensors"
+    }
+  ]
+}
