@@ -107,3 +107,71 @@ class Accumulator:
 
     def result(self) -> np.ndarray:
         return np.clip(np.round(self.num / self.den), 0, 255).astype(np.uint8)
+
+
+# Luma thresholds for denoise gating. Derived from probing: a bright flat
+# region (mean luma 153) gained 1.02 levels of unstructured grain, while a
+# dark near-empty region (mean luma 11.7) gained 3.22 levels of *legible
+# invented objects* — boulders with defined edges, shrub clumps — amounting to
+# 68.6% of that tile's whole tonal range. Space battles are largely near-black
+# void, so dark tiles get far less denoise.
+DENOISE_HI = 0.25
+DENOISE_LO = 0.10
+LUMA_HI = 60.0
+LUMA_LO = 20.0
+
+# Rec.709 luma weights.
+_LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def match_stats(out: np.ndarray, ref: np.ndarray) -> np.ndarray:
+    """Match `out`'s per-channel mean and std to `ref`'s.
+
+    Applied per tile against that tile's own input, never globally per pass —
+    per-tile normalisation is what prevents tile-to-tile banding, and it also
+    undoes the measured +4.53 level black lift locally, which matters most in
+    exactly the dark tiles where invention is worst.
+
+    A residual of roughly 1.0-1.2 levels per 128px block survives this. That
+    residual is genuine local content change from the model redrawing things,
+    not colour error, and no global transform removes it.
+    """
+    o = out.astype(np.float32)
+    r = ref.astype(np.float32)
+    fixed = np.empty_like(o)
+    for c in range(o.shape[-1]):
+        oc, rc = o[..., c], r[..., c]
+        so = float(oc.std())
+        scale = float(rc.std()) / so if so > 1e-6 else 1.0
+        fixed[..., c] = (oc - float(oc.mean())) * scale + float(rc.mean())
+    return np.clip(np.round(fixed), 0, 255).astype(np.uint8)
+
+
+def mean_luma(img: np.ndarray) -> float:
+    """Rec.709 mean luma, 0-255."""
+    return float((img.astype(np.float32)[..., :3] * _LUMA).sum(axis=-1).mean())
+
+
+def denoise_for_luma(
+    luma: float,
+    d_hi: float = DENOISE_HI,
+    d_lo: float = DENOISE_LO,
+    l_hi: float = LUMA_HI,
+    l_lo: float = LUMA_LO,
+) -> float:
+    """Scale denoise down as a tile gets darker, to suppress invention.
+
+    `d_hi` is a ceiling, not a target: a caller passing a lower --denoise is
+    never raised back up to the default.
+
+    Costs no time. ComfyUI's KSampler runs the full `steps` count regardless of
+    denoise, so denoise truncates the sigma schedule without reducing
+    iterations.
+    """
+    d_lo = min(d_lo, d_hi)
+    if luma >= l_hi:
+        return d_hi
+    if luma <= l_lo:
+        return d_lo
+    t = (luma - l_lo) / (l_hi - l_lo)
+    return d_lo + t * (d_hi - d_lo)

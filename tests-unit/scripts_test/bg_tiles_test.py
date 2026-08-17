@@ -215,3 +215,96 @@ def test_accumulated_weight_is_positive_across_the_whole_canvas():
             acc.add(x, y, np.zeros((bt.TILE, bt.TILE, 3), np.uint8),
                     bt.tile_weight(fx[i], fy[j], bt.TILE, bt.TILE))
     assert (acc.den > 0).all()
+
+
+# ── Task 4: drift correction and luma gating ────────────────────────────────
+
+
+def _mean_saturation(a):
+    f = a.astype(np.float32)
+    mx, mn = f.max(axis=-1), f.min(axis=-1)
+    return float(np.mean(np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0.0)))
+
+
+def test_match_stats_restores_channel_means_and_stds():
+    """Each refine pass desaturates ~5.27% and lifts blacks (probed).
+
+    Matching per-channel moments against the tile's own input reverses it.
+    """
+    rng = np.random.default_rng(11)
+    ref = rng.integers(0, 256, (256, 256, 3), dtype=np.uint8)
+    # Simulate the measured drift: an affine contraction toward mid grey.
+    drifted = np.clip(ref.astype(np.float32) * 0.95 + 6.0, 0, 255).astype(np.uint8)
+    fixed = bt.match_stats(drifted, ref)
+    for c in range(3):
+        assert abs(float(fixed[..., c].mean()) - float(ref[..., c].mean())) < 1.0
+        assert abs(float(fixed[..., c].std()) - float(ref[..., c].std())) < 1.0
+
+
+def test_match_stats_recovers_saturation_loss():
+    """Saturation is a cross-channel ratio, so this is the surprising one.
+
+    It works because the drift is a near-pure affine contraction; probing
+    measured 105% recovery of a -5.27% loss.
+    """
+    rng = np.random.default_rng(13)
+    ref = rng.integers(20, 240, (256, 256, 3), dtype=np.uint8)
+    drifted = np.clip(ref.astype(np.float32) * 0.94 + 8.0, 0, 255).astype(np.uint8)
+    before = abs(_mean_saturation(drifted) - _mean_saturation(ref))
+    after = abs(_mean_saturation(bt.match_stats(drifted, ref)) - _mean_saturation(ref))
+    assert after < before / 2, f"saturation not recovered: {before} -> {after}"
+
+
+def test_match_stats_handles_a_constant_tile_without_dividing_by_zero():
+    flat = np.full((64, 64, 3), 30, dtype=np.uint8)
+    ref = np.full((64, 64, 3), 40, dtype=np.uint8)
+    out = bt.match_stats(flat, ref)
+    assert np.isfinite(out.astype(np.float32)).all()
+    assert out.dtype == np.uint8
+
+
+def test_match_stats_returns_uint8_in_range():
+    rng = np.random.default_rng(17)
+    ref = rng.integers(0, 256, (32, 32, 3), dtype=np.uint8)
+    out = bt.match_stats(rng.integers(0, 256, (32, 32, 3), dtype=np.uint8), ref)
+    assert out.dtype == np.uint8
+    assert out.min() >= 0 and out.max() <= 255
+
+
+def test_match_stats_undoes_the_measured_black_lift():
+    """Probing measured a +4.53 level pedestal on near-black pixels."""
+    ref = np.zeros((64, 64, 3), dtype=np.uint8)
+    ref[:32] = 200
+    lifted = np.clip(ref.astype(np.float32) + 4.53, 0, 255).astype(np.uint8)
+    fixed = bt.match_stats(lifted, ref)
+    assert float(fixed[32:].mean()) < float(lifted[32:].mean())
+
+
+def test_mean_luma_of_known_greys():
+    assert bt.mean_luma(np.full((8, 8, 3), 0, np.uint8)) == pytest.approx(0.0)
+    assert bt.mean_luma(np.full((8, 8, 3), 255, np.uint8)) == pytest.approx(255.0, abs=0.1)
+    assert bt.mean_luma(np.full((8, 8, 3), 128, np.uint8)) == pytest.approx(128.0, abs=0.1)
+
+
+def test_denoise_gating_at_the_probed_luma_values():
+    """Bright tile (L=153) invented 5.8%; dark tile (L=11.7) invented 68.6%."""
+    assert bt.denoise_for_luma(153.4) == pytest.approx(0.25)
+    assert bt.denoise_for_luma(11.7) == pytest.approx(0.10)
+
+
+def test_denoise_gating_at_the_thresholds():
+    assert bt.denoise_for_luma(60.0) == pytest.approx(0.25)
+    assert bt.denoise_for_luma(20.0) == pytest.approx(0.10)
+    assert bt.denoise_for_luma(40.0) == pytest.approx(0.175)
+
+
+def test_denoise_gating_is_monotonic_between_thresholds():
+    values = [bt.denoise_for_luma(x) for x in range(0, 256, 5)]
+    assert all(b >= a for a, b in zip(values, values[1:]))
+    assert min(values) == pytest.approx(0.10)
+    assert max(values) == pytest.approx(0.25)
+
+
+def test_denoise_gating_respects_a_lowered_ceiling():
+    """A --denoise below the default must not be raised by the gate."""
+    assert bt.denoise_for_luma(200.0, d_hi=0.15) == pytest.approx(0.15)
