@@ -14,7 +14,8 @@ tool: [`scripts/jobctl.sh`](../scripts/jobctl.sh).
 |---|---|---|---|---|
 | `com.binaryveritas.comfyui-server` | Binary Veritas | **daemon** | RunAtLoad + KeepAlive | `logs/comfyui-server.{err,out}.log` |
 | `com.binaryveritas.ideogram` | Binary Veritas | **periodic** | StartInterval 3600s | `logs/binary_veritas.log`, `logs/launchd.{out,err}.log` |
-| `com.binaryveritas.demotivator` | Demotivator | **periodic** | StartCalendarInterval :30 (hourly, offset from BV) | `logs/demotivator.log`, `logs/demotivator.launchd.{out,err}.log` |
+| `com.binaryveritas.demotivator` | Demotivator | **periodic** | StartCalendarInterval :30, hours 1–19 only (**paused 20:00–01:30**, see below) | `logs/demotivator.log`, `logs/demotivator.launchd.{out,err}.log` |
+| `com.binaryveritas.background` | Background | **periodic** | StartCalendarInterval 21:00 daily, no RunAtLoad | `logs/background.log`, `logs/background.launchd.{out,err}.log` |
 | `com.binaryveritas.gallery` | Binary Veritas | **reactive** | WatchPaths `output/BinaryVeritas` | `logs/gallery.{out,err}.log` |
 | `com.contentops.bridge-comfyui` | ContentOps | **daemon** | RunAtLoad + KeepAlive | `../ContentOps/logs/bridge-comfyui.{out,err}.log` |
 | `com.contentops.bridge-contentauto` | ContentOps | **daemon** | RunAtLoad + KeepAlive | `../ContentOps/logs/bridge-contentauto.{out,err}.log` |
@@ -24,6 +25,19 @@ tool: [`scripts/jobctl.sh`](../scripts/jobctl.sh).
 [binary-veritas-routine.md](binary-veritas-routine.md)). **ContentOps bridges**
 are long-poll workers: each GETs `http://127.0.0.1:4000/api/v1/bridge/commands/next`
 (25s wait) + posts a heartbeat, executing commands the control-plane dispatches.
+
+**Background** renders one 7680x2880 wallpaper per night for the six-monitor
+wall (see
+[superpowers/specs/2026-08-16-large-background-design.md](superpowers/specs/2026-08-16-large-background-design.md)).
+It is the only job here that occupies the GPU for over an hour — 46 tiled
+img2img passes, roughly 80 minutes — which is why **the demotivator is paused
+20:00–01:30**. The two colliding is not hypothetical: a measured collision held
+the ComfyUI queue for 23 minutes and evicted z-image from RAM, and an
+unprotected run lost two tiles to it.
+
+The background job waits for an idle queue before starting and logs its
+progress while waiting, so a long silent gap in `background.log` means a stuck
+server rather than a stuck job.
 
 ---
 
