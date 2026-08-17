@@ -1,17 +1,23 @@
 """Panel HTTP API tests via the aiohttp test client.
 
-launchctl is faked, so nothing here touches the real launchd domain.
+launchctl is faked, so nothing here touches the real launchd domain. The
+preview tests monkeypatch `panel_preview.submit`/`fetch` so nothing here ever
+touches the real ComfyUI server either -- it shares one queue with the user's
+hourly poster job and 75-minute nightly render.
 
     cd /Users/nterlace/Apps/ComfyUI
     venv/bin/pytest tests-unit/scripts_test/panel_server_test.py -v
 """
+import io
 import os
 import subprocess
+import urllib.error
 from pathlib import Path
 
 import pytest
 import pytest_asyncio
 
+import scripts.panel_preview as ppv
 import scripts.panel_server as psrv
 
 pytestmark = pytest.mark.asyncio
@@ -130,6 +136,93 @@ async def test_index_is_served(client):
     resp = await client.get("/")
     assert resp.status == 200
     assert "text/html" in resp.headers["Content-Type"]
+
+
+# --- preview -------------------------------------------------------------
+
+async def test_preview_returns_the_prompt_and_parsed_scene(client, monkeypatch):
+    monkeypatch.setattr(psrv, "PREVIEW_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(ppv, "submit", lambda graph, timeout=30: "pid-1")
+    monkeypatch.setattr(
+        ppv, "fetch",
+        lambda pid, timeout=30: {"out": {"text": ['{"high_level_description": "a scene"}']}},
+    )
+
+    resp = await client.post("/api/jobs/ideogram/preview", json={})
+    assert resp.status == 200
+    body = await resp.json()
+    assert body["parsed"] == {"high_level_description": "a scene"}
+    assert body["text"] == '{"high_level_description": "a scene"}'
+    assert isinstance(body["prompt"], str) and body["prompt"]
+
+
+async def test_preview_404s_for_a_non_editable_job(client):
+    resp = await client.post("/api/jobs/gallery/preview", json={})
+    assert resp.status == 404
+
+
+async def test_preview_400s_for_a_broken_template(client):
+    resp = await client.post(
+        "/api/jobs/ideogram/preview",
+        json={"scene_instruction": "Draw {nonesuch}."},
+    )
+    assert resp.status == 400
+
+
+async def test_preview_400s_for_a_non_json_body(client):
+    resp = await client.post("/api/jobs/ideogram/preview", data="not json")
+    assert resp.status == 400
+
+
+async def test_preview_502s_when_comfyui_is_unreachable(client, monkeypatch):
+    def boom(graph, timeout=30):
+        raise OSError("Connection refused")
+
+    monkeypatch.setattr(ppv, "submit", boom)
+    resp = await client.post("/api/jobs/ideogram/preview", json={})
+    assert resp.status == 502
+    assert "not reachable" in (await resp.json())["error"]
+
+
+async def test_preview_502s_when_comfyui_answers_with_an_http_error(client, monkeypatch):
+    """A live-but-erroring ComfyUI must not be reported as unreachable.
+
+    HTTPError is an OSError subclass, so this is exactly the case a naive
+    `except OSError` conflates with a dead connection.
+    """
+    def boom(graph, timeout=30):
+        raise urllib.error.HTTPError("http://127.0.0.1:8188/prompt", 400, "Bad Request",
+                                     hdrs=None, fp=io.BytesIO(b"bad graph"))
+
+    monkeypatch.setattr(ppv, "submit", boom)
+    resp = await client.post("/api/jobs/ideogram/preview", json={})
+    assert resp.status == 502
+    error = (await resp.json())["error"]
+    assert "HTTP 400" in error
+    assert "bad graph" in error
+    assert "not reachable" not in error
+
+
+async def test_preview_502s_cleanly_for_a_non_json_comfyui_response(client, monkeypatch):
+    """Simulates panel_preview.submit converting a JSONDecodeError into a
+    RuntimeError -- the route must map that to a clean 502, not a bare 500."""
+    def boom(graph, timeout=30):
+        raise RuntimeError("ComfyUI's /prompt response was not valid JSON (...)")
+
+    monkeypatch.setattr(ppv, "submit", boom)
+    resp = await client.post("/api/jobs/ideogram/preview", json={})
+    assert resp.status == 502
+    assert "not valid JSON" in (await resp.json())["error"]
+
+
+async def test_preview_504s_after_the_poll_window_expires(client, monkeypatch):
+    monkeypatch.setattr(psrv, "PREVIEW_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(psrv, "PREVIEW_MAX_WAIT", 0.03)
+    monkeypatch.setattr(ppv, "submit", lambda graph, timeout=30: "pid-1")
+    monkeypatch.setattr(ppv, "fetch", lambda pid, timeout=30: None)
+
+    resp = await client.post("/api/jobs/ideogram/preview", json={})
+    assert resp.status == 504
 
 
 # --- schedule ----------------------------------------------------------------

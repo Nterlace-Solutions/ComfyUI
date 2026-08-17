@@ -8,11 +8,9 @@ scene generation.
 """
 import json
 import urllib.request
-from pathlib import Path
 
 from scripts import jobcfg
 
-ROOT = Path(__file__).resolve().parent.parent
 SERVER = "http://127.0.0.1:8188"
 
 # Which config key holds the instruction, and what the driver formats it with.
@@ -47,7 +45,10 @@ def build_graph(job_id: str, values: dict, seed: int) -> dict:
 
     schema = jobcfg.load_schema(job_id)
     merged = {**jobcfg.defaults(job_id), **values}
-    jobcfg.validate(schema, {key: merged[key]})
+    # Validate the whole posted set, not just the instruction: a bad value
+    # elsewhere (a non-string `gemma`, say) should surface here as a clean
+    # ConfigError naming the field, not as an opaque error from ComfyUI later.
+    jobcfg.validate(schema, merged)
 
     try:
         prompt = merged[key].format(**sample_context(job_id))
@@ -74,12 +75,23 @@ def submit(graph: dict, timeout: int = 30) -> str:
     body = json.dumps({"prompt": graph}).encode()
     req = urllib.request.Request(f"{SERVER}/prompt", data=body,
                                  headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=timeout))["prompt_id"]
+    # urllib.error.HTTPError (a connection that succeeded but got an error
+    # status) is deliberately left to propagate as-is -- it is an OSError
+    # subclass, and the caller distinguishes "ComfyUI answered with an
+    # error" from "ComfyUI is unreachable" by catching it ahead of OSError.
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        try:
+            return json.load(resp)["prompt_id"]
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"ComfyUI's /prompt response was not valid JSON ({e})") from e
 
 
 def fetch(pid: str, timeout: int = 30) -> dict | None:
     with urllib.request.urlopen(f"{SERVER}/history/{pid}", timeout=timeout) as fh:
-        history = json.load(fh)
+        try:
+            history = json.load(fh)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"ComfyUI's /history response was not valid JSON ({e})") from e
     if pid not in history:
         return None
     status = history[pid]["status"]

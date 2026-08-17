@@ -13,6 +13,7 @@ import os
 import random
 import re
 import subprocess
+import urllib.error
 from pathlib import Path
 
 from aiohttp import web
@@ -144,6 +145,18 @@ async def put_config(request: web.Request) -> web.Response:
     return web.json_response({"ok": True, "values": jobcfg.load(job["id"])})
 
 
+def _upstream_http_error(e: urllib.error.HTTPError) -> str:
+    """ComfyUI answered but rejected the request -- distinct from unreachable.
+
+    HTTPError is an OSError subclass, so without this a live-but-erroring
+    ComfyUI would be reported as "not reachable", sending someone debugging
+    the wrong thing. Mirrors binary_veritas_generate.py's own /prompt
+    error handling.
+    """
+    body = e.read().decode("utf-8", "replace")[:300]
+    return f"ComfyUI rejected the request (HTTP {e.code}): {body}"
+
+
 async def post_preview(request: web.Request) -> web.Response:
     job = job_or_404(request)
     if not job["editable"]:
@@ -160,6 +173,10 @@ async def post_preview(request: web.Request) -> web.Response:
 
     try:
         pid = await asyncio.to_thread(panel_preview.submit, graph)
+    except urllib.error.HTTPError as e:
+        return _err(_upstream_http_error(e), 502)
+    except RuntimeError as e:
+        return _err(str(e), 502)
     except OSError as e:
         return _err(f"ComfyUI is not reachable at {panel_preview.SERVER} ({e})", 502)
 
@@ -169,6 +186,8 @@ async def post_preview(request: web.Request) -> web.Response:
         waited += PREVIEW_POLL_SECONDS
         try:
             outputs = await asyncio.to_thread(panel_preview.fetch, pid)
+        except urllib.error.HTTPError as e:
+            return _err(_upstream_http_error(e), 502)
         except RuntimeError as e:
             return _err(str(e), 502)
         except OSError as e:
