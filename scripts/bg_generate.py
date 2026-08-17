@@ -41,6 +41,13 @@ BASE_H = 720
 # only empty sky, told "space battle", hallucinates a warship into it.
 TILE_PROMPT = "sharp focus, fine natural texture, crisp detail, high quality"
 
+# Poll ceiling per tile, in 5s intervals. A tile itself takes ~95s, but it can
+# sit behind another job's render: an observed demotivator collision held the
+# queue for 23 minutes. A 600s ceiling threw away two tiles that the server had
+# very likely already finished, so this is set far above the happy path. It only
+# costs anything when something is already wrong.
+TILE_POLL_TRIES = 480  # 40 minutes
+
 
 def log(msg: str) -> None:
     line = f"{datetime.now().isoformat(timespec='seconds')} {msg}"
@@ -94,7 +101,7 @@ def refine_tile(
     graph["sampler"]["inputs"]["steps"] = steps
     graph["sampler"]["inputs"]["denoise"] = gated
 
-    png = comfy.run(graph, "save", tries=120)
+    png = comfy.run(graph, "save", tries=TILE_POLL_TRIES)
     if png is None:
         log(f"WARN tile {index}: refine failed; keeping unrefined")
         return tile_img
@@ -223,7 +230,7 @@ def edit_region(
     graph["sampler"]["inputs"]["seed"] = seed
     graph["sampler"]["inputs"]["steps"] = steps
     graph["sampler"]["inputs"]["denoise"] = edit_denoise
-    png = comfy.run(graph, "save", tries=120)
+    png = comfy.run(graph, "save", tries=TILE_POLL_TRIES)
     if png is None:
         log("ERROR edit: generation failed")
         return img
