@@ -39,7 +39,17 @@ def _minutes(value: str) -> int:
 
 
 def _in_pause(hour: int, minute: int, pause: dict) -> bool:
-    """Half-open [from, to). Wraps past midnight when from > to."""
+    """Half-open [from, to). Wraps past midnight when from > to.
+
+    Deliberately treats from == to as an EMPTY window (excludes nothing), the
+    ordinary half-open-interval reading. _hours_for special-cases from == to
+    itself, before ever calling this, to reject it as a degenerate pause that
+    would swallow every hour. Do not "harmonise" the two by changing this
+    function to treat from == to as the full day instead -- parse() can never
+    produce from == to, so nothing here exercises that path against a real
+    plist, but a future edit could still make the two disagree in a way that
+    is reachable.
+    """
     at = hour * 60 + minute
     start, end = _minutes(pause["from"]), _minutes(pause["to"])
     if start <= end:
@@ -166,6 +176,8 @@ def validate_model(model: dict) -> dict:
         for p in paths:
             if not isinstance(p, str) or not p.startswith("/"):
                 raise ScheduleError(f"{p!r} is not an absolute path")
+            if not Path(p).exists():
+                raise ScheduleError(f"{p} does not exist")
         return model
 
     raise ScheduleError(f"cannot edit a {mode!r} schedule")
@@ -174,10 +186,16 @@ def validate_model(model: dict) -> dict:
 def _hours_for(model: dict) -> list[int]:
     """Hours an hourly_at model actually fires on, after its pause window.
 
-    A pause whose from/to are the same instant is degenerate under the
-    half-open [from, to) contract in _in_pause -- it would exclude nothing,
-    silently making the "pause" a no-op. Treat it instead as swallowing the
-    whole day, so validate_model can reject it outright.
+    A pause whose from/to are the same instant is degenerate under _in_pause's
+    half-open [from, to) contract, which treats it as an empty window that
+    excludes nothing -- silently making the "pause" a no-op. This function
+    special-cases it as the opposite instead: swallowing the whole day, so
+    validate_model can reject it outright rather than silently accepting a
+    schedule the user almost certainly did not mean. See the note on
+    _in_pause: parse() can never hand this function a from == to pause (so
+    the disagreement is unreachable from a real plist today), but this
+    special case must stay ahead of the call to _in_pause below, not folded
+    into it.
     """
     minute, pause = model["minute"], model.get("pause")
     if not pause:
@@ -241,6 +259,27 @@ def render_trigger(model: dict, indent: str = "    ") -> str:
             f"{indent}<array>\n{entries}\n{indent}</array>")
 
 
+def _find_open_tag(text: str, tag: str, start: int) -> int:
+    """Like text.find(f"<{tag}", start), but only a real tag boundary counts.
+
+    A bare substring search for "<dict" also matches inside "<dictator>", and
+    no standard plist tag happens to be a prefix of another today -- but that
+    is luck, not a guarantee. Require the character after the candidate to
+    actually end the tag name (whitespace, ">", or the "/" of a self-closing
+    tag), never continue it.
+    """
+    open_tag = f"<{tag}"
+    at = start
+    while True:
+        at = text.find(open_tag, at)
+        if at == -1:
+            return -1
+        after = text[at + len(open_tag):at + len(open_tag) + 1]
+        if after == "" or after in " \t\n>/":
+            return at
+        at += 1
+
+
 def _element_end(text: str, pos: int) -> int:
     """Index just past the element starting at `pos`. Handles nesting."""
     if text[pos] != "<":
@@ -252,7 +291,7 @@ def _element_end(text: str, pos: int) -> int:
     depth, cursor = 1, close + 1
     open_tag, close_tag = f"<{tag}", f"</{tag}>"
     while depth:
-        nxt_open = text.find(open_tag, cursor)
+        nxt_open = _find_open_tag(text, tag, cursor)
         nxt_close = text.find(close_tag, cursor)
         if nxt_close == -1:
             raise ScheduleError(f"unterminated <{tag}> in plist")

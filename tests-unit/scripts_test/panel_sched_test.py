@@ -234,9 +234,20 @@ def test_render_interval():
     )
 
 
-def test_render_escapes_xml_in_watch_paths():
-    block = ps.render_trigger({"mode": "watch", "paths": ["/tmp/a&b"]})
-    assert "&amp;" in block and "a&b" not in block
+def test_render_escapes_xml_in_watch_paths(tmp_path):
+    """Uses a real directory (validate_model checks watch paths exist) whose
+    name contains "&", so this tests only the escaping, not path validation."""
+    d = tmp_path / "a&b"
+    d.mkdir()
+    block = ps.render_trigger({"mode": "watch", "paths": [str(d)]})
+    assert "&amp;" in block
+    assert "a&b" not in block
+
+
+def test_element_end_does_not_confuse_a_tag_name_prefix():
+    """<dictator> must not be mistaken for a nested <dict> open tag."""
+    text = "<dict><dictator>x</dictator></dict>TAIL"
+    assert ps._element_end(text, 0) == text.index("TAIL")
 
 
 # --- validation --------------------------------------------------------------
