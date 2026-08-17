@@ -201,22 +201,29 @@ async def post_action(request: web.Request) -> web.Response:
     label, target = job["label"], f"{_domain()}/{job['label']}"
     installed = str(panel_sched.LAUNCH_AGENTS / f"{label}.plist")
 
+    # Each step is (argv, decisive). A `bootout` is never decisive: an
+    # already-stopped job failing to boot out is the expected outcome for any
+    # action, not an error (mirrors panel_sched.install's "not loaded is
+    # fine"). What decides success is the LAST non-bootout command: the
+    # kickstart for `run`, the bootstrap for `start`/`reload`, nothing for
+    # `stop`. The decisive step is always last, so failing it never leaves a
+    # later step unrun.
     if action == "run":
-        cmds = [["/bin/launchctl", "kickstart", "-k", target]]
+        steps = [(["/bin/launchctl", "kickstart", "-k", target], True)]
     elif action == "stop":
-        cmds = [["/bin/launchctl", "bootout", target]]
+        steps = [(["/bin/launchctl", "bootout", target], False)]
     elif action == "start":
-        cmds = [["/bin/launchctl", "bootstrap", _domain(), installed]]
+        steps = [(["/bin/launchctl", "bootstrap", _domain(), installed], True)]
     else:  # reload
-        cmds = [["/bin/launchctl", "bootout", target],
-                ["/bin/launchctl", "bootstrap", _domain(), installed]]
+        steps = [(["/bin/launchctl", "bootout", target], False),
+                 (["/bin/launchctl", "bootstrap", _domain(), installed], True)]
 
-    results = [runner(c, capture_output=True, text=True) for c in cmds]
-    failed = [r for r in results if r.returncode != 0]
-    # `bootout` on an already-stopped job is a normal outcome, not an error.
-    if failed and action != "stop":
-        last = failed[-1]
-        return _err(f"launchctl {action} failed: {(last.stderr or '').strip() or last.returncode}")
+    for argv, decisive in steps:
+        result = runner(argv, capture_output=True, text=True)
+        if decisive and result.returncode != 0:
+            err = (result.stderr or "").strip() or result.returncode
+            return _err(f"launchctl {argv[1]} failed: {err}")
+
     return web.json_response({"ok": True, "status": _status(runner, label)})
 
 
@@ -224,10 +231,10 @@ async def index(request: web.Request) -> web.Response:
     return web.FileResponse(PANEL_DIR / "index.html")
 
 
-def make_app(*, runner=subprocess.run) -> web.Application:
+def make_app(*, runner=subprocess.run, registry=None) -> web.Application:
     app = web.Application()
     app["runner"] = runner
-    app["registry"] = load_registry()
+    app["registry"] = registry if registry is not None else load_registry()
     app.add_routes([
         web.get("/", index),
         web.get("/api/jobs", get_jobs),

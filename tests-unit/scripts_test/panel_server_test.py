@@ -6,6 +6,7 @@ launchctl is faked, so nothing here touches the real launchd domain.
     venv/bin/pytest tests-unit/scripts_test/panel_server_test.py -v
 """
 import subprocess
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
@@ -30,6 +31,26 @@ class FakeRunner:
 
     def __call__(self, argv, **kwargs):
         self.calls.append(argv)
+        out = LAUNCHCTL_PRINT if "print" in argv else ""
+        return subprocess.CompletedProcess(argv, 0, stdout=out, stderr="")
+
+
+class SelectiveFailRunner:
+    """Like FakeRunner, but any argv containing one of `fail_on` returns nonzero.
+
+    Used to reproduce the "bootout fails, bootstrap then succeeds" case a
+    `reload` hits whenever the job was not already loaded — the ordinary
+    situation someone clicking "reload" is in.
+    """
+
+    def __init__(self, fail_on: tuple[str, ...]):
+        self.fail_on = fail_on
+        self.calls = []
+
+    def __call__(self, argv, **kwargs):
+        self.calls.append(argv)
+        if any(word in argv for word in self.fail_on):
+            return subprocess.CompletedProcess(argv, 1, stdout="", stderr="No such process")
         out = LAUNCHCTL_PRINT if "print" in argv else ""
         return subprocess.CompletedProcess(argv, 0, stdout=out, stderr="")
 
@@ -175,3 +196,85 @@ async def test_action_never_uses_a_shell(client):
     runner = client.app["runner"]
     await client.post("/api/jobs/ideogram/action", json={"action": "run"})
     assert all(isinstance(c, list) for c in runner.calls)
+
+
+async def test_start_action_bootstraps(client):
+    runner = client.app["runner"]
+    resp = await client.post("/api/jobs/ideogram/action", json={"action": "start"})
+    assert resp.status == 200
+    assert any("bootstrap" in c for c in runner.calls)
+
+
+async def test_reload_action_survives_a_failed_bootout(aiohttp_client):
+    """The ordinary case: reloading a job that wasn't currently loaded.
+
+    `bootout` on a not-loaded job returns nonzero. That must not fail the
+    whole `reload` -- the following `bootstrap` is what actually determines
+    whether the job ends up running.
+    """
+    runner = SelectiveFailRunner(fail_on=("bootout",))
+    client = await aiohttp_client(psrv.make_app(runner=runner))
+
+    resp = await client.post("/api/jobs/ideogram/action", json={"action": "reload"})
+    assert resp.status == 200
+    assert any("bootout" in c for c in runner.calls)
+    assert any("bootstrap" in c for c in runner.calls)
+
+
+async def test_start_action_reports_the_failing_command_by_name(aiohttp_client):
+    runner = SelectiveFailRunner(fail_on=("bootstrap",))
+    client = await aiohttp_client(psrv.make_app(runner=runner))
+
+    resp = await client.post("/api/jobs/ideogram/action", json={"action": "start"})
+    assert resp.status == 400
+    assert "bootstrap" in (await resp.json())["error"]
+
+
+# --- schedule: HTTP-level success path ----------------------------------------
+
+async def test_put_schedule_success_writes_the_plist_and_backs_it_up(aiohttp_client, tmp_path, monkeypatch):
+    """A real PUT through the server, but every filesystem write lands under
+    tmp_path -- the real launchd/ and ~/Library/LaunchAgents are never touched.
+    """
+    import scripts.panel_sched as psched
+
+    fake_launch_agents = tmp_path / "LaunchAgents"
+    fake_launch_agents.mkdir()
+    monkeypatch.setattr(psched, "LAUNCH_AGENTS", fake_launch_agents)
+    monkeypatch.setattr(psched, "PLIST_BACKUP_DIR", tmp_path / "backups")
+
+    real_plist = psrv.ROOT / "launchd" / "com.binaryveritas.ideogram.plist"
+    tmp_plist = tmp_path / "com.binaryveritas.ideogram.plist"
+    tmp_plist.write_bytes(real_plist.read_bytes())
+    original_bytes = tmp_plist.read_bytes()
+
+    registry = {
+        "ideogram": {
+            "id": "ideogram",
+            "label": "com.binaryveritas.ideogram",
+            "title": "Binary Veritas",
+            "plist_path": tmp_plist,
+            "log_paths": [],
+            "output_path": None,
+            "editable": True,
+            "schedule_editable": True,
+        },
+    }
+    client = await aiohttp_client(psrv.make_app(runner=FakeRunner(), registry=registry))
+
+    resp = await client.put("/api/jobs/ideogram/schedule",
+                            json={"mode": "daily_at", "time": "03:00"})
+    assert resp.status == 200
+    body = await resp.json()
+    assert body["ok"] is True
+    assert body["backup"]
+
+    assert tmp_plist.read_bytes() != original_bytes
+    assert "<integer>3</integer>" in tmp_plist.read_text()
+
+    backup_path = Path(body["backup"])
+    assert backup_path.exists()
+    assert backup_path.read_bytes() == original_bytes
+
+    # The installed copy the LaunchAgents seam points at was written too.
+    assert (fake_launch_agents / "com.binaryveritas.ideogram.plist").read_bytes() == tmp_plist.read_bytes()
