@@ -50,17 +50,19 @@ def load_schema(job_id: str) -> dict:
         schema = json.loads(path.read_text())
     except FileNotFoundError as e:
         raise ConfigError(f"no schema for job {job_id!r}") from e
-    except json.JSONDecodeError as e:
-        raise ConfigError(f"schema for {job_id!r} is not valid JSON: {e}") from e
-    except OSError as e:
-        # e.g. schema.json is a directory, or unreadable due to permissions.
-        # Still a schema problem from the caller's point of view, so it stays
-        # a ConfigError rather than leaking a raw OSError subclass.
-        raise ConfigError(f"schema for {job_id!r} is unreadable: {e}") from e
+    except (ValueError, OSError) as e:
+        # ValueError covers json.JSONDecodeError and UnicodeDecodeError (e.g.
+        # invalid UTF-8 bytes in the file); OSError covers e.g. schema.json
+        # being a directory, or unreadable due to permissions. Both are
+        # schema problems from the caller's point of view, so they stay a
+        # ConfigError rather than leaking a raw stdlib exception.
+        raise ConfigError(f"schema for {job_id!r} is unreadable or invalid: {e}") from e
     fields = schema.get("fields")
     if not isinstance(fields, list):
         raise ConfigError(f"schema for {job_id!r} has no 'fields' list")
     for f in fields:
+        if "key" not in f:
+            raise ConfigError(f"schema for {job_id!r} has a field with no 'key'")
         if f.get("type") not in FIELD_TYPES:
             raise ConfigError(f"field {f.get('key')!r} has unknown type {f.get('type')!r}")
     return schema
@@ -175,7 +177,10 @@ def load(job_id: str) -> dict:
         raw = json.loads(path.read_text())
     except FileNotFoundError:
         return {}
-    except (json.JSONDecodeError, OSError) as e:
+    except (ValueError, OSError) as e:
+        # ValueError covers json.JSONDecodeError and UnicodeDecodeError (e.g.
+        # one invalid byte in config.json) -- both must degrade to defaults,
+        # same as a missing or schema-invalid file, never raise.
         _warn(f"{path} unreadable ({e}); using built-in defaults")
         return {}
     try:

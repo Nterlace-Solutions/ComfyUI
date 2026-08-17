@@ -141,6 +141,36 @@ def test_load_returns_empty_on_malformed_json(tmp_path, monkeypatch):
     assert jc.load("demo") == {}
 
 
+def test_load_returns_empty_on_invalid_utf8_bytes(tmp_path, monkeypatch):
+    """One invalid byte in config.json must degrade to defaults, not raise.
+
+    Path.read_text() raises UnicodeDecodeError for this, which is a ValueError
+    subclass, not an OSError -- a bare `except (json.JSONDecodeError, OSError)`
+    lets it straight through. All four drivers call load() at import time, so
+    an unnoticed raise here means every scheduled run dies at startup.
+    """
+    job = tmp_path / "demo"
+    job.mkdir()
+    (job / "schema.json").write_text(json.dumps(SCHEMA))
+    (job / "config.json").write_bytes(b'{"gemma": "\xff\xfe bad utf-8"}')
+    monkeypatch.setattr(jc, "JOBS_DIR", tmp_path)
+    assert jc.load("demo") == {}
+
+
+def test_load_schema_rejects_a_field_with_no_key(tmp_path, monkeypatch):
+    """validate() indexes a field by `field["key"]` unconditionally; a schema
+    field missing that entry must be caught here as a ConfigError, not left
+    to surface as a bare KeyError the first time someone tries to save.
+    """
+    bad_schema = {"fields": [{"type": "str", "default": "x"}]}
+    job = tmp_path / "demo"
+    job.mkdir()
+    (job / "schema.json").write_text(json.dumps(bad_schema))
+    monkeypatch.setattr(jc, "JOBS_DIR", tmp_path)
+    with pytest.raises(jc.ConfigError, match="no 'key'"):
+        jc.load_schema("demo")
+
+
 def test_load_returns_empty_on_schema_violation(tmp_path, monkeypatch):
     _write_job(tmp_path, monkeypatch, SCHEMA, '{"max_attempts": 99}')
     assert jc.load("demo") == {}
