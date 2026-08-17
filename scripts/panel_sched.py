@@ -8,10 +8,15 @@ during the nightly background render, the deliberate absence of RunAtLoad). The
 writer in this module therefore splices the trigger block in as text and leaves
 every other byte alone.
 """
+import os
 import plistlib
+import shutil
+import subprocess
+from datetime import datetime
 from pathlib import Path
 
 TRIGGER_KEYS = ("StartInterval", "StartCalendarInterval", "WatchPaths")
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 class ScheduleError(ValueError):
@@ -324,3 +329,67 @@ def splice(text: str, model: dict) -> str:
     """Replace the trigger block in plist text, leaving every other byte alone."""
     start, end, indent = _trigger_span(text)
     return text[:start] + render_trigger(model, indent) + text[end:]
+
+
+LAUNCH_AGENTS = Path.home() / "Library" / "LaunchAgents"
+PLIST_BACKUP_DIR = ROOT_DIR / "logs" / "panel" / "plist-backups"
+
+
+def _domain() -> str:
+    return f"gui/{os.getuid()}"
+
+
+def _write_both(repo_plist: Path, text: str) -> None:
+    """Write the repo copy and the installed copy atomically, in that order."""
+    for target in (repo_plist, LAUNCH_AGENTS / repo_plist.name):
+        tmp = target.with_suffix(".plist.tmp")
+        tmp.write_text(text)
+        os.replace(tmp, target)
+
+
+def install(repo_plist: Path, model: dict, *, runner=subprocess.run) -> dict:
+    """Apply a schedule: validate, splice, lint, back up, write both, reload.
+
+    A failed bootstrap restores the previous plist to both paths and bootstraps
+    it again — a rejected edit must never leave a job unloaded.
+    """
+    repo_plist = Path(repo_plist)
+    original = repo_plist.read_text()
+    label = repo_plist.stem
+
+    # Both raise before anything touches the disk.
+    validate_model(model)
+    updated = splice(original, model)
+
+    staging = repo_plist.with_suffix(".plist.check")
+    staging.write_text(updated)
+    try:
+        lint = runner(["plutil", "-lint", str(staging)],
+                      capture_output=True, text=True)
+        if lint.returncode != 0:
+            raise ScheduleError(f"generated plist is invalid: {lint.stdout or lint.stderr}")
+    finally:
+        staging.unlink(missing_ok=True)
+
+    PLIST_BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    backup = PLIST_BACKUP_DIR / f"{label}.{stamp}.plist"
+    shutil.copy2(repo_plist, backup)
+
+    _write_both(repo_plist, updated)
+
+    installed = LAUNCH_AGENTS / repo_plist.name
+    runner(["launchctl", "bootout", f"{_domain()}/{label}"],
+           capture_output=True, text=True)  # not loaded is fine
+    boot = runner(["launchctl", "bootstrap", _domain(), str(installed)],
+                  capture_output=True, text=True)
+    if boot.returncode != 0:
+        _write_both(repo_plist, original)
+        runner(["launchctl", "bootstrap", _domain(), str(installed)],
+               capture_output=True, text=True)
+        raise ScheduleError(
+            f"launchctl rejected the new schedule ({boot.stderr.strip() or boot.returncode}); "
+            f"the previous plist has been restored and reloaded"
+        )
+
+    return {"ok": True, "backup": str(backup)}
