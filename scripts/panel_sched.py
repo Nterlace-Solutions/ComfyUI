@@ -364,7 +364,7 @@ def install(repo_plist: Path, model: dict, *, runner=subprocess.run) -> dict:
     staging = repo_plist.with_suffix(".plist.check")
     staging.write_text(updated)
     try:
-        lint = runner(["plutil", "-lint", str(staging)],
+        lint = runner(["/usr/bin/plutil", "-lint", str(staging)],
                       capture_output=True, text=True)
         if lint.returncode != 0:
             raise ScheduleError(f"generated plist is invalid: {lint.stdout or lint.stderr}")
@@ -379,16 +379,37 @@ def install(repo_plist: Path, model: dict, *, runner=subprocess.run) -> dict:
     _write_both(repo_plist, updated)
 
     installed = LAUNCH_AGENTS / repo_plist.name
-    runner(["launchctl", "bootout", f"{_domain()}/{label}"],
+    runner(["/bin/launchctl", "bootout", f"{_domain()}/{label}"],
            capture_output=True, text=True)  # not loaded is fine
-    boot = runner(["launchctl", "bootstrap", _domain(), str(installed)],
+    boot = runner(["/bin/launchctl", "bootstrap", _domain(), str(installed)],
                   capture_output=True, text=True)
     if boot.returncode != 0:
-        _write_both(repo_plist, original)
-        runner(["launchctl", "bootstrap", _domain(), str(installed)],
-               capture_output=True, text=True)
+        boot_error = boot.stderr.strip() or str(boot.returncode)
+
+        try:
+            _write_both(repo_plist, original)
+        except OSError as e:
+            raise ScheduleError(
+                f"UNLOADED: launchctl rejected the new schedule for {label!r} "
+                f"({boot_error}), and restoring the previous plist to disk also "
+                f"failed ({e}). The job is NOT currently loaded. Restore it "
+                f"manually from the backup at {backup} and reload it with "
+                f"scripts/jobctl.sh."
+            ) from e
+
+        restore = runner(["/bin/launchctl", "bootstrap", _domain(), str(installed)],
+                         capture_output=True, text=True)
+        if restore.returncode != 0:
+            restore_error = restore.stderr.strip() or str(restore.returncode)
+            raise ScheduleError(
+                f"UNLOADED: launchctl rejected the new schedule for {label!r} "
+                f"({boot_error}), and restoring it also failed ({restore_error}). "
+                f"The job is NOT currently loaded. Restore it manually from the "
+                f"backup at {backup} and reload it with scripts/jobctl.sh."
+            )
+
         raise ScheduleError(
-            f"launchctl rejected the new schedule ({boot.stderr.strip() or boot.returncode}); "
+            f"launchctl rejected the new schedule ({boot_error}); "
             f"the previous plist has been restored and reloaded"
         )
 
