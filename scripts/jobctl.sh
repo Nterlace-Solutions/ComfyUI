@@ -38,6 +38,7 @@ declare -a JOBS=(
   com.binaryveritas.demotivator
   com.binaryveritas.background
   com.binaryveritas.gallery
+  com.binaryveritas.panel
   com.contentops.bridge-comfyui
   com.contentops.bridge-contentauto
   com.contentops.bridge-iphonefarm
@@ -55,6 +56,8 @@ logs_for() {
       echo "${COMFY_DIR}/logs/background.log ${COMFY_DIR}/logs/background.launchd.out.log ${COMFY_DIR}/logs/background.launchd.err.log" ;;
     com.binaryveritas.gallery)
       echo "${COMFY_DIR}/logs/gallery.out.log ${COMFY_DIR}/logs/gallery.err.log" ;;
+    com.binaryveritas.panel)
+      echo "${COMFY_DIR}/logs/panel.out.log ${COMFY_DIR}/logs/panel.err.log" ;;
     com.contentops.bridge-comfyui)
       echo "${CONTENTOPS_DIR}/logs/bridge-comfyui.out.log ${CONTENTOPS_DIR}/logs/bridge-comfyui.err.log" ;;
     com.contentops.bridge-contentauto)

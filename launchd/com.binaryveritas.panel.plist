@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The job control panel, on http://127.0.0.1:8199.
+
+  KeepAlive because it is a server, not a scheduled task. It writes plists and
+  runs launchctl, so it binds loopback ONLY — see scripts/panel_server.py. Do
+  not add an argument that changes the bind address.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.binaryveritas.panel</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/nterlace/Apps/ComfyUI/venv/bin/python</string>
+        <string>/Users/nterlace/Apps/ComfyUI/scripts/panel_server.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/nterlace/Apps/ComfyUI</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/nterlace</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+    <key>StandardOutPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/panel.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/panel.err.log</string>
+</dict>
+</plist>
