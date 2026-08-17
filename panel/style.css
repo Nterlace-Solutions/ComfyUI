@@ -42,9 +42,9 @@ header { border-bottom: 1px solid var(--border); margin-bottom: 20px; }
   border-radius: 8px; padding: 16px; margin-bottom: 16px; }
 .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
   color: var(--muted); margin-bottom: 12px; }
-label { display: block; margin-bottom: 16px; }
-label .name { display: block; font-weight: 600; margin-bottom: 4px; }
-label .help { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+label, .field { display: block; margin-bottom: 16px; }
+label .name, .field .name { display: block; font-weight: 600; margin-bottom: 4px; }
+label .help, .field .help { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
 input[type=text], input[type=number], textarea, select {
   width: 100%; background: var(--code-bg); color: var(--text);
   border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
