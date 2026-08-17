@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Nightly 7680x2880 wallpaper for the six-monitor wall (3 wide x 2 tall).
+  Runs at 21:00 and takes roughly 75 minutes (46 tiles at 8 steps), finishing
+  around 22:15. The demotivator job is paused 20:00-01:30 so it cannot evict
+  z-image from RAM mid-run; see com.binaryveritas.demotivator.plist.
+
+  Deliberately NO RunAtLoad key: reloading the job or logging in must not kick
+  off a 75-minute GPU render. Matches the demotivator job's behaviour.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.binaryveritas.background</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/nterlace/Apps/ComfyUI/venv/bin/python</string>
+        <string>/Users/nterlace/Apps/ComfyUI/scripts/bg_generate.py</string>
+        <string>--out</string>
+        <string>/Users/nterlace/Apps/ComfyUI/output/Backgrounds/nightly</string>
+        <string>--prune</string>
+        <string>30</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/nterlace/Apps/ComfyUI</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/nterlace</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>21</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/background.launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/nterlace/Apps/ComfyUI/logs/background.launchd.err.log</string>
+</dict>
+</plist>

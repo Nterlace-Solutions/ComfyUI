@@ -36,6 +36,7 @@ declare -a JOBS=(
   com.binaryveritas.comfyui-server
   com.binaryveritas.ideogram
   com.binaryveritas.demotivator
+  com.binaryveritas.background
   com.binaryveritas.gallery
   com.contentops.bridge-comfyui
   com.contentops.bridge-contentauto
@@ -50,6 +51,8 @@ logs_for() {
       echo "${COMFY_DIR}/logs/binary_veritas.log ${COMFY_DIR}/logs/launchd.out.log ${COMFY_DIR}/logs/launchd.err.log" ;;
     com.binaryveritas.demotivator)
       echo "${COMFY_DIR}/logs/demotivator.log ${COMFY_DIR}/logs/demotivator.launchd.out.log ${COMFY_DIR}/logs/demotivator.launchd.err.log" ;;
+    com.binaryveritas.background)
+      echo "${COMFY_DIR}/logs/background.log ${COMFY_DIR}/logs/background.launchd.out.log ${COMFY_DIR}/logs/background.launchd.err.log" ;;
     com.binaryveritas.gallery)
       echo "${COMFY_DIR}/logs/gallery.out.log ${COMFY_DIR}/logs/gallery.err.log" ;;
     com.contentops.bridge-comfyui)
