@@ -278,3 +278,59 @@ async def test_put_schedule_success_writes_the_plist_and_backs_it_up(aiohttp_cli
 
     # The installed copy the LaunchAgents seam points at was written too.
     assert (fake_launch_agents / "com.binaryveritas.ideogram.plist").read_bytes() == tmp_plist.read_bytes()
+
+
+# --- logs and outputs --------------------------------------------------------
+
+def test_tail_returns_the_last_n_lines(tmp_path):
+    p = tmp_path / "a.log"
+    p.write_text("\n".join(f"line {i}" for i in range(500)) + "\n")
+    out = psrv.tail(p, 10)
+    assert out.splitlines()[0] == "line 490"
+    assert out.splitlines()[-1] == "line 499"
+
+
+def test_tail_handles_a_file_shorter_than_n(tmp_path):
+    p = tmp_path / "a.log"
+    p.write_text("only\n")
+    assert psrv.tail(p, 100) == "only\n"
+
+
+def test_tail_handles_a_missing_file(tmp_path):
+    assert psrv.tail(tmp_path / "nope.log", 10) == ""
+
+
+def test_tail_reads_only_the_end_of_a_large_file(tmp_path):
+    """The launchd .out.log files grow without bound; never slurp the whole file."""
+    p = tmp_path / "big.log"
+    p.write_text("x" * 5_000_000 + "\nlast line\n")
+    assert psrv.tail(p, 1).strip() == "last line"
+
+
+async def test_log_endpoint_returns_named_files(client):
+    body = await (await client.get("/api/jobs/ideogram/log?lines=5")).json()
+    assert [f["name"] for f in body["files"]] == [
+        "binary_veritas.log", "launchd.out.log", "launchd.err.log",
+    ]
+
+
+async def test_outputs_lists_newest_first(client):
+    body = await (await client.get("/api/jobs/ideogram/outputs?n=3")).json()
+    names = [o["name"] for o in body["outputs"]]
+    assert len(names) <= 3
+    mtimes = [o["mtime"] for o in body["outputs"]]
+    assert mtimes == sorted(mtimes, reverse=True)
+
+
+async def test_outputs_is_empty_for_a_job_without_an_output_dir(client):
+    body = await (await client.get("/api/jobs/gallery/outputs")).json()
+    assert body["outputs"] == []
+
+
+async def test_output_file_rejects_a_traversal_attempt(client):
+    resp = await client.get("/api/jobs/ideogram/outputs/..%2F..%2F..%2Fetc%2Fpasswd")
+    assert resp.status in (400, 404)
+
+
+async def test_output_file_rejects_a_name_with_a_slash(client):
+    assert (await client.get("/api/jobs/ideogram/outputs/sub%2Ffile.png")).status in (400, 404)

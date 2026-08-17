@@ -7,6 +7,7 @@ Never bind 0.0.0.0.
 
 aiohttp is used because ComfyUI already depends on it; nothing new is installed.
 """
+import asyncio
 import json
 import os
 import re
@@ -27,6 +28,9 @@ PORT = 8199
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 ACTIONS = {"run", "start", "stop", "reload"}
+
+MAX_LOG_LINES = 2000
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def _domain() -> str:
@@ -227,6 +231,101 @@ async def post_action(request: web.Request) -> web.Response:
     return web.json_response({"ok": True, "status": _status(runner, label)})
 
 
+def tail(path: Path, lines: int) -> str:
+    """Last `lines` lines, read from the end.
+
+    The launchd .out.log files grow without bound, so this seeks rather than
+    reading the file into memory.
+    """
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return ""
+    block, data = 64 * 1024, b""
+    with open(path, "rb") as fh:
+        while size > 0 and data.count(b"\n") <= lines:
+            step = min(block, size)
+            size -= step
+            fh.seek(size)
+            data = fh.read(step) + data
+    text = data.decode("utf-8", "replace")
+    return "\n".join(text.splitlines()[-lines:]) + ("\n" if text.endswith("\n") else "")
+
+
+async def get_log(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    try:
+        lines = min(int(request.query.get("lines", 200)), MAX_LOG_LINES)
+    except ValueError:
+        return _err("lines must be a number")
+    return web.json_response({"files": [
+        {"name": p.name, "text": tail(p, lines), "exists": p.exists()}
+        for p in job["log_paths"]
+    ]})
+
+
+async def stream_log(request: web.Request) -> web.StreamResponse:
+    """Server-sent events carrying whatever is appended to the primary log."""
+    job = job_or_404(request)
+    path = job["log_paths"][0]
+    resp = web.StreamResponse(headers={
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+    })
+    await resp.prepare(request)
+    offset = path.stat().st_size if path.exists() else 0
+    try:
+        while True:
+            await asyncio.sleep(1.0)
+            if not path.exists():
+                continue
+            size = path.stat().st_size
+            if size < offset:  # truncated or rotated
+                offset = 0
+            if size > offset:
+                with open(path, "rb") as fh:
+                    fh.seek(offset)
+                    chunk = fh.read(size - offset).decode("utf-8", "replace")
+                offset = size
+                for line in chunk.splitlines():
+                    await resp.write(f"data: {line}\n\n".encode())
+    except (ConnectionResetError, asyncio.CancelledError):
+        pass
+    return resp
+
+
+async def get_outputs(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    directory = job["output_path"]
+    if directory is None or not directory.is_dir():
+        return web.json_response({"outputs": []})
+    try:
+        count = min(int(request.query.get("n", 6)), 50)
+    except ValueError:
+        return _err("n must be a number")
+    files = [p for p in directory.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES]
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return web.json_response({"outputs": [
+        {"name": p.name, "mtime": p.stat().st_mtime, "size": p.stat().st_size}
+        for p in files[:count]
+    ]})
+
+
+async def get_output_file(request: web.Request) -> web.Response:
+    job = job_or_404(request)
+    directory = job["output_path"]
+    name = request.match_info["name"]
+    # Resolve and confirm containment: a name is a name, not a path.
+    if directory is None or "/" in name or "\\" in name or name.startswith("."):
+        return _err("no such output", 404)
+    target = (directory / name).resolve()
+    if not target.is_file() or directory.resolve() not in target.parents:
+        return _err("no such output", 404)
+    if target.suffix.lower() not in IMAGE_SUFFIXES:
+        return _err("not an image", 404)
+    return web.FileResponse(target)
+
+
 async def index(request: web.Request) -> web.Response:
     return web.FileResponse(PANEL_DIR / "index.html")
 
@@ -245,6 +344,10 @@ def make_app(*, runner=subprocess.run, registry=None) -> web.Application:
         web.put("/api/jobs/{job_id}/schedule", put_schedule),
         web.post("/api/jobs/{job_id}/schedule/preview", preview_schedule),
         web.post("/api/jobs/{job_id}/action", post_action),
+        web.get("/api/jobs/{job_id}/log", get_log),
+        web.get("/api/jobs/{job_id}/log/stream", stream_log),
+        web.get("/api/jobs/{job_id}/outputs", get_outputs),
+        web.get("/api/jobs/{job_id}/outputs/{name}", get_output_file),
     ])
     app.router.add_static("/static/", PANEL_DIR)
     return app
