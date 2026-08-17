@@ -108,6 +108,26 @@ deleted config file means "everything default".
 }
 ```
 
+### The `template` field type
+
+The instruction strings are `str.format` templates, and they are the single most
+dangerous thing the panel exposes. Two ways a browser edit breaks a job at
+runtime, both silent until the next scheduled run:
+
+- **Unescaped braces.** Every instruction embeds a literal JSON example whose
+  braces are doubled (`{{"high_level_description": ...}}`). Typing one single
+  brace makes `.format()` raise `ValueError: expected '}' before end of string`.
+- **Wrong placeholder.** Each driver calls `.format()` with a fixed key set —
+  ideogram passes `quote`, `source`, `subject`; demotivator and background pass
+  `subject` only. An added `{tone}` raises `KeyError`, a deleted `{subject}`
+  silently stops steering gemma.
+
+So `template` fields declare their key set, and validation requires the set of
+placeholders actually used to equal the set declared — extracted with
+`string.Formatter().parse()`, which resolves `{{` escapes correctly and raises
+`ValueError` on a lone brace. A save that fails this check is rejected with the
+offending placeholder named, and nothing is written.
+
 ### Driver integration
 
 Drivers gain one import and one lookup per constant. The existing literal stays
@@ -177,7 +197,9 @@ changing its throttle from a browser, is not a thing the panel should make easy.
 
 `hourly_at` with `pause` compiles to the 19-entry `StartCalendarInterval` array
 the demotivator job runs today, so the RAM-collision pause window is expressed
-as two time fields instead of hand-maintained XML.
+as two time fields instead of hand-maintained XML. The window is half-open,
+`[from, to)`: with `20:00`–`01:30`, hours 20 through 00 are dropped and the
+01:30 entry is kept — exactly the 19 entries in the current plist.
 
 On load, each plist is parsed back into this model. A plist whose trigger block
 does not map to any mode is displayed read-only with its raw XML, and the editor
@@ -193,6 +215,18 @@ The order matters; each step is a guard for the next.
    demotivator and background plists carry comments explaining the RAM-collision
    pause and the deliberate absence of `RunAtLoad`. Everything outside the
    trigger block stays byte-identical.
+
+   The renderer reproduces the formatting already in use, so an unedited job
+   re-renders byte-identically rather than churning the file:
+
+   | Key | Form |
+   |---|---|
+   | `StartInterval` | `<integer>N</integer>` on its own line |
+   | `StartCalendarInterval`, one time | multi-line `<dict>`, each key and value on its own line |
+   | `StartCalendarInterval`, many times | `<array>`, one compact `<dict>...</dict>` per line |
+   | `WatchPaths` | `<array>`, one `<string>` per line |
+
+   Base indent four spaces, four more per level.
 3. `plutil -lint` the result. Fail → abort, nothing on disk has changed.
 4. Copy the current plist to `logs/panel/plist-backups/<label>.<ts>.plist`.
 5. Write the repo copy `launchd/<label>.plist`, then the installed copy
