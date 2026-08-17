@@ -168,6 +168,88 @@ def progressive(
     )
 
 
+def edit_region(
+    img: Image.Image,
+    region: tuple[int, int, int, int],
+    edit_prompt: str,
+    seed: int,
+    steps: int,
+    edit_denoise: float,
+    tile_prompt: str,
+    tile: int,
+    overlap: int,
+    scratch: Path,
+) -> Image.Image:
+    """Re-generate one region of a finished image and blend it back.
+
+    The obvious approach — tile the region and refine each tile at high
+    denoise — fails, because high denoise drifts each tile independently and
+    the result is incoherent across tile boundaries. Probing confirmed this:
+    even denoise 0.35 rewrote buildings inconsistently between tiles.
+
+    So the edit runs as a SINGLE low-resolution pass, which is internally
+    coherent by construction, and detail is then restored by the ordinary
+    tiled refine at denoise 0.25.
+    """
+    x, y, w, h = region
+    margin_x, margin_y = int(w * 0.25), int(h * 0.25)
+    cx0, cy0 = max(0, x - margin_x), max(0, y - margin_y)
+    cx1 = min(img.size[0], x + w + margin_x)
+    cy1 = min(img.size[1], y + h + margin_y)
+    context = img.crop((cx0, cy0, cx1, cy1))
+    ctx_w, ctx_h = context.size
+    log(f"edit: region {region}, context {ctx_w}x{ctx_h}")
+
+    # Coherent single-tile edit at reduced scale.
+    scale = min(1.0, tile / max(ctx_w, ctx_h))
+    small = (
+        context.resize((round(ctx_w * scale), round(ctx_h * scale)), Image.LANCZOS)
+        if scale < 1.0
+        else context
+    )
+
+    scratch.mkdir(parents=True, exist_ok=True)
+    edit_path = scratch / "edit_src.png"
+    small.save(edit_path, "PNG")
+    try:
+        ref = comfy.upload_image(edit_path)
+    except Exception as exc:
+        log(f"ERROR edit: upload failed ({exc})")
+        return img
+
+    graph = json.loads(TILE_TEMPLATE.read_text())
+    graph["clip_encode"]["inputs"]["text"] = edit_prompt
+    graph["load"]["inputs"]["image"] = ref
+    graph["sampler"]["inputs"]["seed"] = seed
+    graph["sampler"]["inputs"]["steps"] = steps
+    graph["sampler"]["inputs"]["denoise"] = edit_denoise
+    png = comfy.run(graph, "save", tries=120)
+    if png is None:
+        log("ERROR edit: generation failed")
+        return img
+
+    edited = Image.open(io.BytesIO(png)).convert("RGB")
+    if edited.size != (ctx_w, ctx_h):
+        edited = edited.resize((ctx_w, ctx_h), Image.LANCZOS)
+        edited = refine_pass(
+            edited, tile_prompt, seed, steps, bt.DENOISE_HI,
+            tile, overlap, scratch, "edit refine",
+        )
+
+    # Feather the context margin so the patch has no hard boundary. Reuses the
+    # same ramp that makes tile seams invisible.
+    fade_x = max(1, min(margin_x, ctx_w // 4))
+    fade_y = max(1, min(margin_y, ctx_h // 4))
+    mask_arr = np.outer(
+        bt.edge_ramp(ctx_h, fade_y if cy0 > 0 else 0, fade_y if cy1 < img.size[1] else 0),
+        bt.edge_ramp(ctx_w, fade_x if cx0 > 0 else 0, fade_x if cx1 < img.size[0] else 0),
+    )
+    mask = Image.fromarray((mask_arr * 255).astype(np.uint8), mode="L")
+    out = img.copy()
+    out.paste(edited, (cx0, cy0), mask)
+    return out
+
+
 def save_output(img: Image.Image, out_dir: Path, seed: int, as_png: bool) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -197,12 +279,74 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--png", action="store_true")
     p.add_argument("--keep-intermediates", action="store_true")
     p.add_argument("--out", default=str(ROOT / "output" / "Backgrounds" / "manual"))
+    p.add_argument("--prune", type=int, default=0,
+                   help="keep only the newest N outputs in --out (0 = never prune)")
+    p.add_argument("--edit", default=None, help="path to an existing image to edit")
+    p.add_argument("--region", default=None,
+                   help="cell (C2), span (C2-D3), or raw x,y,w,h")
+    p.add_argument("--edit-prompt", default=None)
+    p.add_argument("--edit-denoise", type=float, default=0.6)
     return p
+
+
+def prune(out_dir: Path, keep: int = 30) -> int:
+    """Delete all but the newest `keep` renders in `out_dir`.
+
+    Only ever called on the nightly directory. The manual directory is never
+    pruned, so cleanup cannot remove something deliberately made.
+    """
+    if not out_dir.exists():
+        return 0
+    # Count only real renders. The "_grid" contact sheets also start with bg_,
+    # so counting them would silently halve the retention window; each sheet is
+    # deleted alongside the render it belongs to instead.
+    renders = sorted(
+        (p for p in out_dir.glob("bg_*") if p.is_file() and not p.stem.endswith("_grid")),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    removed = 0
+    for path in renders[keep:]:
+        sheet = path.with_name(path.stem + "_grid.jpg")
+        path.unlink()
+        removed += 1
+        if sheet.exists():
+            sheet.unlink()
+    return removed
 
 
 def main() -> int:
     args = build_parser().parse_args()
     seed = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
+    if args.edit:
+        if not args.region or not args.edit_prompt:
+            log("ERROR: --edit needs both --region and --edit-prompt")
+            return 0
+        src = Path(args.edit)
+        if not src.exists():
+            log(f"ERROR: {src} not found")
+            return 0
+        img = Image.open(src).convert("RGB")
+        try:
+            region = bgc.parse_region(
+                args.region, img.size[0], img.size[1], args.tile, args.overlap
+            )
+        except ValueError as exc:
+            log(f"ERROR: {exc}")
+            return 0
+        log(f"START edit {src.name} region={args.region} seed={seed}")
+        if not comfy.wait_for_idle():
+            log("ERROR: queue never went idle")
+            return 0
+        scratch = ROOT / "output" / "Backgrounds" / ".scratch"
+        out = edit_region(
+            img, region, args.edit_prompt, seed, args.steps, args.edit_denoise,
+            args.tile_prompt, args.tile, args.overlap, scratch,
+        )
+        path = save_output(out, Path(args.out), seed, args.png)
+        log(f"OK (edit {args.region}) {path}")
+        return 0
+
     if args.prompt:
         prompt = args.prompt
     else:
@@ -245,6 +389,11 @@ def main() -> int:
 
     path = save_output(img, Path(args.out), seed, args.png)
     log(f"OK {path}")
+
+    if args.prune:
+        gone = prune(Path(args.out), args.prune)
+        if gone:
+            log(f"pruned {gone} old renders from {args.out}")
     return 0
 
 
