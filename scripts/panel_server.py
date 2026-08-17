@@ -13,14 +13,16 @@ import os
 import random
 import re
 import subprocess
+import sys
 import urllib.error
 from pathlib import Path
 
 from aiohttp import web
 
-from scripts import jobcfg, panel_preview, panel_sched
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scripts import jobcfg, panel_preview, panel_sched  # noqa: E402
+
 PANEL_DIR = ROOT / "panel"
 REGISTRY_PATH = ROOT / "jobs" / "registry.json"
 

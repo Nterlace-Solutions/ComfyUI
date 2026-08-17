@@ -38,7 +38,7 @@ const el = (tag, attrs = {}, ...kids) => {
     if (k === 'class') node.className = v;
     else if (k === 'text') node.textContent = v;
     else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v !== null && v !== false) node.setAttribute(k, v);
+    else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v);
   }
   for (const kid of kids.flat()) {
     if (kid) node.append(kid.nodeType ? kid : document.createTextNode(kid));
@@ -70,17 +70,38 @@ function dotClass(status) {
   return 'dot up';
 }
 
+// GET /api/jobs is polled every 10s and also called ad hoc (job select,
+// after an action). Two requests can resolve out of order, so a request
+// counter is used to drop any response that isn't the most recent one
+// issued — otherwise a slow, superseded response could overwrite the rail
+// with stale data after a newer one already rendered.
+let jobsRequestId = 0;
+
 async function refreshJobs() {
+  const requestId = ++jobsRequestId;
   const { jobs } = await PanelAPI.jobs();
+  if (requestId !== jobsRequestId) return; // superseded by a newer refresh
   state.jobs = jobs;
   const list = document.getElementById('job-list');
-  setChildren(list, ...jobs.map((job) => el('li', {
-    class: job.id === state.current?.id ? 'active' : '',
-    onclick: () => selectJob(job.id),
-  },
-    el('span', { class: dotClass(job.status) }),
-    el('span', { class: 'job-name', text: job.title }),
-  )));
+  setChildren(list, ...jobs.map((job) => {
+    const active = job.id === state.current?.id;
+    return el('li', {
+      class: active ? 'active' : '',
+      tabindex: '0',
+      role: 'button',
+      'aria-current': active ? 'true' : null,
+      onclick: () => selectJob(job.id),
+      onkeydown: (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          ev.preventDefault();
+          selectJob(job.id);
+        }
+      },
+    },
+      el('span', { class: dotClass(job.status) }),
+      el('span', { class: 'job-name', text: job.title }),
+    );
+  }));
   if (state.current) {
     state.current = jobs.find((j) => j.id === state.current.id) || state.current;
   }

@@ -7,9 +7,13 @@ CLIPLoader -> TextGenerate -> PreviewAny sub-graph the drivers already use for
 scene generation.
 """
 import json
+import sys
 import urllib.request
+from pathlib import Path
 
-from scripts import jobcfg
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scripts import jobcfg  # noqa: E402
 
 SERVER = "http://127.0.0.1:8188"
 
