@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import scripts.bg_comfy as comfy  # noqa: E402
+import scripts.bg_contact as bgc  # noqa: E402
+import scripts.bg_prompt as bgp  # noqa: E402
 import scripts.bg_tiles as bt  # noqa: E402
 
 BASE_TEMPLATE = ROOT / "workflows" / "background" / "bg_base_api.json"
@@ -175,6 +177,7 @@ def save_output(img: Image.Image, out_dir: Path, seed: int, as_png: bool) -> Pat
         img.save(path, "PNG")
     else:
         img.save(path, "JPEG", quality=95, subsampling=0)
+    bgc.contact_sheet(img, path.with_name(path.stem + "_grid.jpg"))
     return path
 
 
@@ -200,10 +203,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     seed = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
-    prompt = args.prompt or (
-        "a vast futuristic city at dusk seen from a high vantage point, "
-        "wide panoramic view, immense depth, no text"
-    )
+    if args.prompt:
+        prompt = args.prompt
+    else:
+        prompt = bgp.scene_prompt(seed)
+        log(f"gemma prompt: {prompt!r}")
 
     log(f"START seed={seed} prompt={prompt!r}")
     if not comfy.wait_for_idle():
