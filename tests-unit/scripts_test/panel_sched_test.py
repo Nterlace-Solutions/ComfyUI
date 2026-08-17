@@ -158,3 +158,112 @@ def _wrap(body: str) -> str:
         f"{body}\n"
         "</dict>\n</plist>\n"
     )
+
+
+# --- rendering and splicing --------------------------------------------------
+
+ROUND_TRIP = ["ideogram", "demotivator", "background", "gallery"]
+
+
+@pytest.mark.parametrize("name", ROUND_TRIP)
+def test_round_trip_is_byte_identical(name):
+    """Parse -> model -> render -> splice must reproduce the file exactly.
+
+    This is what protects the comments explaining the pause window, and it means
+    saving an unedited schedule churns nothing.
+    """
+    original = plist(name).read_text()
+    assert ps.splice(original, ps.parse(plist(name))) == original
+
+
+@pytest.mark.parametrize("name", ROUND_TRIP)
+def test_splice_changes_nothing_outside_the_trigger_block(name):
+    original = plist(name).read_text()
+    out = ps.splice(original, {"mode": "daily_at", "time": "05:07"})
+    for marker in ("<key>Label</key>", "<key>ProgramArguments</key>",
+                   "<key>StandardOutPath</key>"):
+        assert marker in out
+    assert out.count("<!--") == original.count("<!--")
+    assert out.endswith("</plist>\n")
+
+
+def test_splice_preserves_the_demotivator_comment_verbatim():
+    original = plist("demotivator").read_text()
+    comment = original[original.index("<!--"):original.index("-->") + 3]
+    out = ps.splice(original, {"mode": "hourly_at", "minute": 45, "pause": None})
+    assert comment in out
+
+
+def test_edited_schedule_reparses_to_what_was_asked_for():
+    original = plist("demotivator").read_text()
+    model = {"mode": "hourly_at", "minute": 45,
+             "pause": {"from": "22:00", "to": "06:45"}}
+    out = ps.splice(original, model)
+    import plistlib
+    entries = plistlib.loads(out.encode())["StartCalendarInterval"]
+    assert {e["Minute"] for e in entries} == {45}
+    assert sorted(e["Hour"] for e in entries) == [6, 7, 8, 9, 10, 11, 12, 13, 14,
+                                                  15, 16, 17, 18, 19, 20, 21]
+
+
+def test_hourly_with_pause_reproduces_the_current_19_entries():
+    model = {"mode": "hourly_at", "minute": 30,
+             "pause": {"from": "20:00", "to": "01:30"}}
+    block = ps.render_trigger(model)
+    assert block.count("<dict>") == 19
+    assert "<integer>1</integer><key>Minute</key><integer>30</integer>" in block
+    assert "<integer>20</integer>" not in block
+
+
+def test_render_uses_multiline_form_for_a_single_time():
+    block = ps.render_trigger({"mode": "daily_at", "time": "02:00"})
+    assert block == (
+        "    <key>StartCalendarInterval</key>\n"
+        "    <dict>\n"
+        "        <key>Hour</key>\n"
+        "        <integer>2</integer>\n"
+        "        <key>Minute</key>\n"
+        "        <integer>0</integer>\n"
+        "    </dict>"
+    )
+
+
+def test_render_interval():
+    assert ps.render_trigger({"mode": "interval", "seconds": 3600}) == (
+        "    <key>StartInterval</key>\n    <integer>3600</integer>"
+    )
+
+
+def test_render_escapes_xml_in_watch_paths():
+    block = ps.render_trigger({"mode": "watch", "paths": ["/tmp/a&b"]})
+    assert "&amp;" in block and "a&b" not in block
+
+
+# --- validation --------------------------------------------------------------
+
+@pytest.mark.parametrize("model", [
+    {"mode": "daily_at", "time": "25:00"},
+    {"mode": "daily_at", "time": "9am"},
+    {"mode": "hourly_at", "minute": 60},
+    {"mode": "hourly_at", "minute": -1},
+    {"mode": "interval", "seconds": 0},
+    {"mode": "times", "times": []},
+    {"mode": "watch", "paths": []},
+    {"mode": "nonsense"},
+])
+def test_validate_rejects_bad_models(model):
+    with pytest.raises(ps.ScheduleError):
+        ps.validate_model(model)
+
+
+def test_validate_rejects_a_pause_that_swallows_every_hour():
+    with pytest.raises(ps.ScheduleError, match="never run"):
+        ps.validate_model({"mode": "hourly_at", "minute": 0,
+                           "pause": {"from": "00:00", "to": "00:00"}})
+
+
+def test_splice_refuses_a_keepalive_plist():
+    """The ComfyUI server job is not schedulable from the panel."""
+    with pytest.raises(ps.ScheduleError):
+        ps.splice(plist("comfyui-server").read_text(),
+                  {"mode": "daily_at", "time": "03:00"})

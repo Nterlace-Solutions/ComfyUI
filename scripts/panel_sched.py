@@ -119,3 +119,169 @@ def parse(path: Path) -> dict:
         return {"mode": "unknown", "raw": str(e)}
 
     return {"mode": "unknown", "raw": "no recognised trigger key"}
+
+
+def validate_model(model: dict) -> dict:
+    """Check a model before anything is written. Raises ScheduleError."""
+    if not isinstance(model, dict):
+        raise ScheduleError("schedule must be an object")
+    mode = model.get("mode")
+
+    if mode == "interval":
+        seconds = model.get("seconds")
+        if not isinstance(seconds, int) or isinstance(seconds, bool) or seconds < 60:
+            raise ScheduleError("interval seconds must be a whole number >= 60")
+        return model
+
+    if mode == "daily_at":
+        _parse_hhmm(model.get("time"))
+        return model
+
+    if mode == "times":
+        times = model.get("times")
+        if not isinstance(times, list) or not times:
+            raise ScheduleError("give at least one time")
+        for t in times:
+            _parse_hhmm(t)
+        if len(set(times)) != len(times):
+            raise ScheduleError("duplicate times")
+        return model
+
+    if mode == "hourly_at":
+        minute = model.get("minute")
+        if not isinstance(minute, int) or isinstance(minute, bool) or not 0 <= minute <= 59:
+            raise ScheduleError("minute must be between 0 and 59")
+        pause = model.get("pause")
+        if pause is not None:
+            _parse_hhmm(pause.get("from"))
+            _parse_hhmm(pause.get("to"))
+            if not _hours_for(model):
+                raise ScheduleError("that pause window means the job would never run")
+        return model
+
+    if mode == "watch":
+        paths = model.get("paths")
+        if not isinstance(paths, list) or not paths:
+            raise ScheduleError("give at least one path to watch")
+        for p in paths:
+            if not isinstance(p, str) or not p.startswith("/"):
+                raise ScheduleError(f"{p!r} is not an absolute path")
+        return model
+
+    raise ScheduleError(f"cannot edit a {mode!r} schedule")
+
+
+def _hours_for(model: dict) -> list[int]:
+    """Hours an hourly_at model actually fires on, after its pause window.
+
+    A pause whose from/to are the same instant is degenerate under the
+    half-open [from, to) contract in _in_pause -- it would exclude nothing,
+    silently making the "pause" a no-op. Treat it instead as swallowing the
+    whole day, so validate_model can reject it outright.
+    """
+    minute, pause = model["minute"], model.get("pause")
+    if not pause:
+        return list(range(24))
+    if _minutes(pause["from"]) == _minutes(pause["to"]):
+        return []
+    return [h for h in range(24) if not _in_pause(h, minute, pause)]
+
+
+def _escape(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _times_of(model: dict) -> list[tuple[int, int]]:
+    if model["mode"] == "daily_at":
+        return [_parse_hhmm(model["time"])]
+    if model["mode"] == "times":
+        return sorted(_parse_hhmm(t) for t in model["times"])
+    return [(h, model["minute"]) for h in _hours_for(model)]
+
+
+def render_trigger(model: dict, indent: str = "    ") -> str:
+    """The trigger's key line plus its value element. No trailing newline.
+
+    Formatting deliberately reproduces what the existing plists already use, so
+    re-rendering an unedited schedule is a no-op:
+      - a single time  -> a multi-line <dict>
+      - several times  -> an <array> with one compact <dict> per line
+      - watch paths    -> an <array> with one <string> per line
+    """
+    validate_model(model)
+    inner = indent + "    "
+
+    if model["mode"] == "interval":
+        return (f"{indent}<key>StartInterval</key>\n"
+                f"{indent}<integer>{model['seconds']}</integer>")
+
+    if model["mode"] == "watch":
+        lines = [f"{inner}<string>{_escape(p)}</string>" for p in model["paths"]]
+        body = "\n".join(lines)
+        return (f"{indent}<key>WatchPaths</key>\n"
+                f"{indent}<array>\n{body}\n{indent}</array>")
+
+    times = _times_of(model)
+    if len(times) == 1:
+        hour, minute = times[0]
+        return (
+            f"{indent}<key>StartCalendarInterval</key>\n"
+            f"{indent}<dict>\n"
+            f"{inner}<key>Hour</key>\n{inner}<integer>{hour}</integer>\n"
+            f"{inner}<key>Minute</key>\n{inner}<integer>{minute}</integer>\n"
+            f"{indent}</dict>"
+        )
+
+    entries = "\n".join(
+        f"{inner}<dict><key>Hour</key><integer>{h}</integer>"
+        f"<key>Minute</key><integer>{m}</integer></dict>"
+        for h, m in times
+    )
+    return (f"{indent}<key>StartCalendarInterval</key>\n"
+            f"{indent}<array>\n{entries}\n{indent}</array>")
+
+
+def _element_end(text: str, pos: int) -> int:
+    """Index just past the element starting at `pos`. Handles nesting."""
+    if text[pos] != "<":
+        raise ScheduleError("expected an XML element")
+    close = text.index(">", pos)
+    tag = text[pos + 1:close].split()[0]
+    if text[close - 1] == "/":  # <true/>
+        return close + 1
+    depth, cursor = 1, close + 1
+    open_tag, close_tag = f"<{tag}", f"</{tag}>"
+    while depth:
+        nxt_open = text.find(open_tag, cursor)
+        nxt_close = text.find(close_tag, cursor)
+        if nxt_close == -1:
+            raise ScheduleError(f"unterminated <{tag}> in plist")
+        if nxt_open != -1 and nxt_open < nxt_close:
+            depth += 1
+            cursor = nxt_open + len(open_tag)
+        else:
+            depth -= 1
+            cursor = nxt_close + len(close_tag)
+    return cursor
+
+
+def _trigger_span(text: str) -> tuple[int, int, str]:
+    """(start, end, indent) of the existing trigger block."""
+    for key in TRIGGER_KEYS:
+        marker = f"<key>{key}</key>"
+        at = text.find(marker)
+        if at == -1:
+            continue
+        line_start = text.rfind("\n", 0, at) + 1
+        indent = text[line_start:at]
+        value_at = text.index("<", at + len(marker))
+        return line_start, _element_end(text, value_at), indent
+    raise ScheduleError(
+        "this job has no editable trigger (it is KeepAlive or RunAtLoad only)"
+    )
+
+
+def splice(text: str, model: dict) -> str:
+    """Replace the trigger block in plist text, leaving every other byte alone."""
+    start, end, indent = _trigger_span(text)
+    return text[:start] + render_trigger(model, indent) + text[end:]
