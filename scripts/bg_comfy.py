@@ -77,16 +77,31 @@ def fetch_image(info: dict) -> bytes:
     return urllib.request.urlopen(f"{SERVER}/view?{query}", timeout=180).read()
 
 
-def wait_for_idle(tries: int = 720, interval: int = 5) -> bool:
+def wait_for_idle(
+    tries: int = 720, interval: int = 5, notify=None, notify_every: int = 24
+) -> bool:
     """Block until nothing is running or pending.
 
     Worth doing: during probing the hourly demotivator job fired mid-run and
     blocked the queue for 19m26s, inflating a 92s job to 872s.
+
+    `notify` is called with a progress string while waiting. Without it a busy
+    queue produces total silence — an observed 22-minute wait was
+    indistinguishable from a hang in the log.
     """
-    for _ in range(tries):
+    for i in range(tries):
         q = json.load(urllib.request.urlopen(f"{SERVER}/queue", timeout=30))
-        if not q.get("queue_running") and not q.get("queue_pending"):
+        running = len(q.get("queue_running") or [])
+        pending = len(q.get("queue_pending") or [])
+        if not running and not pending:
+            if notify and i:
+                notify(f"queue idle after {i * interval}s wait")
             return True
+        if notify and i % notify_every == 0:
+            notify(
+                f"waiting for queue: {running} running, {pending} pending "
+                f"({i * interval}s elapsed)"
+            )
         time.sleep(interval)
     return False
 

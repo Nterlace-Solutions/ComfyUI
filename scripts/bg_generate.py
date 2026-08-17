@@ -342,7 +342,7 @@ def main() -> int:
             log(f"ERROR: {exc}")
             return 0
         log(f"START edit {src.name} region={args.region} seed={seed}")
-        if not comfy.wait_for_idle():
+        if not comfy.wait_for_idle(notify=log):
             log("ERROR: queue never went idle")
             return 0
         scratch = ROOT / "output" / "Backgrounds" / ".scratch"
@@ -361,7 +361,7 @@ def main() -> int:
         log(f"gemma prompt: {prompt!r}")
 
     log(f"START seed={seed} prompt={prompt!r}")
-    if not comfy.wait_for_idle():
+    if not comfy.wait_for_idle(notify=log):
         log("ERROR: queue never went idle")
         return 0
 
