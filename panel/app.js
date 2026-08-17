@@ -30,7 +30,7 @@ const PanelAPI = {
   previewPrompt: (id, values) => PanelAPI.send('POST', `/api/jobs/${id}/preview`, values),
 };
 
-const state = { jobs: [], current: null, tab: 'activity', stream: null };
+const state = { jobs: [], current: null, tab: 'activity' };
 
 const el = (tag, attrs = {}, ...kids) => {
   const node = document.createElement(tag);
@@ -55,12 +55,17 @@ function setChildren(node, ...children) {
 }
 
 let toastTimer = null;
-function toast(message, kind = 'ok') {
+function toast(message, kind = 'ok', { sticky = false } = {}) {
   const box = document.getElementById('toast');
   box.textContent = message;
   box.className = kind;
   box.hidden = false;
   clearTimeout(toastTimer);
+  // sticky: caller (currently only the UNLOADED schedule failure) wants this
+  // to stay up until the next toast() call replaces it, not the usual
+  // auto-hide -- a closed tab must not be the only way this is ever seen,
+  // and the server has already printed the same message to stderr for that.
+  if (sticky) return;
   toastTimer = setTimeout(() => { box.hidden = true; }, kind === 'err' ? 9000 : 4000);
 }
 
@@ -267,6 +272,19 @@ function fieldInput(field, value) {
   return el('input', { type: 'text', value: current ?? '' });
 }
 
+// Structural equality for the two shapes a field value takes: a scalar, or a
+// list of strings (list[str], multiselect). `collect()` below uses this to
+// decide whether a field belongs in the saved config at all -- see its
+// comment for why that matters.
+function sameAsDefault(value, def) {
+  if (Array.isArray(value) || Array.isArray(def)) {
+    const a = Array.isArray(value) ? value : [];
+    const b = Array.isArray(def) ? def : [];
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+  return value === def;
+}
+
 function readInput(field, wrapper) {
   if (field.type === 'template' || field.type === 'text') {
     return wrapper.querySelector('textarea').value;
@@ -323,8 +341,19 @@ async function renderFields(root, group) {
   }
 
   const collect = () => {
+    // Only non-default keys get PUT -- jobcfg's config.json is deliberately
+    // sparse (see docs/superpowers/specs/2026-08-17-comfyui-job-panel-design.md,
+    // "Schema and config"): a field left at its schema default is dropped
+    // rather than written back verbatim, so it keeps tracking that default
+    // (e.g. a later width/height/steps change in the workflow template JSON)
+    // instead of silently pinning whatever value happened to be on screen at
+    // save time.
     const values = { ...config.values };
-    for (const field of wanted) values[field.key] = readInput(field, wrappers.get(field.key));
+    for (const field of wanted) {
+      const value = readInput(field, wrappers.get(field.key));
+      if (sameAsDefault(value, field.default)) delete values[field.key];
+      else values[field.key] = value;
+    }
     return values;
   };
 
@@ -516,7 +545,11 @@ async function renderSchedule(root) {
         await refreshJobs();
         await showTab('schedule');
       } catch (e) {
-        toast(e.message, 'err');
+        // An "UNLOADED:"-prefixed message means panel_server.py's rollback
+        // AND its retry both failed -- the job is now stopped. That must not
+        // vanish with the ordinary 9s auto-hide; the server has already
+        // printed the same message to logs/panel.err.log (see put_schedule).
+        toast(e.message, 'err', { sticky: e.message.startsWith('UNLOADED:') });
         ev.target.disabled = false;
       }
     },

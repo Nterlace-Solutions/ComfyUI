@@ -60,6 +60,16 @@ shows the scene JSON without queueing an image — seconds, versus the 20–80
 minutes a full Binary Veritas run can take. It shares the ComfyUI queue, so it
 waits behind an in-progress render.
 
+## Following a log live
+
+The front end only ever fetches a log tail (`GET /api/jobs/{id}/log`); it does
+not use the panel's server-sent-events endpoint. That endpoint is still there
+and still works — follow a job's primary log live by curling it directly:
+
+```bash
+curl -N http://127.0.0.1:8199/api/jobs/ideogram/log/stream
+```
+
 ## Security
 
 The panel writes `~/Library/LaunchAgents` and runs `launchctl`. It has no
