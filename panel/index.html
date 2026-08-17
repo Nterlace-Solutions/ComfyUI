@@ -1,3 +1,33 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>ComfyUI Job Panel</title></head>
-<body><p>Panel front end lands in Task 11.</p></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComfyUI Job Panel</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside id="rail">
+    <h1>Jobs</h1>
+    <ul id="job-list"></ul>
+    <p id="rail-note">127.0.0.1:8199</p>
+  </aside>
+  <main id="main">
+    <header>
+      <h2 id="job-title">Select a job</h2>
+      <nav id="tabs" hidden>
+        <button data-tab="prompt">Prompt</button>
+        <button data-tab="settings">Settings</button>
+        <button data-tab="schedule">Schedule</button>
+        <button data-tab="activity" class="active">Activity</button>
+      </nav>
+    </header>
+    <div id="toast" hidden></div>
+    <section id="panel-prompt" class="tab" hidden></section>
+    <section id="panel-settings" class="tab" hidden></section>
+    <section id="panel-schedule" class="tab" hidden></section>
+    <section id="panel-activity" class="tab"></section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
