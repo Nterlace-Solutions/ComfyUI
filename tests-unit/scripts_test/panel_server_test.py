@@ -5,6 +5,7 @@ launchctl is faked, so nothing here touches the real launchd domain.
     cd /Users/nterlace/Apps/ComfyUI
     venv/bin/pytest tests-unit/scripts_test/panel_server_test.py -v
 """
+import os
 import subprocess
 from pathlib import Path
 
@@ -307,6 +308,19 @@ def test_tail_reads_only_the_end_of_a_large_file(tmp_path):
     assert psrv.tail(p, 1).strip() == "last line"
 
 
+def test_tail_returns_empty_string_for_zero_lines(tmp_path):
+    """`[-0:]` slices as `[0:]` -- the whole buffer -- so 0 needs an explicit guard."""
+    p = tmp_path / "a.log"
+    p.write_text("\n".join(f"line {i}" for i in range(50)) + "\n")
+    assert psrv.tail(p, 0) == ""
+
+
+def test_tail_returns_empty_string_for_a_negative_line_count(tmp_path):
+    p = tmp_path / "a.log"
+    p.write_text("\n".join(f"line {i}" for i in range(50)) + "\n")
+    assert psrv.tail(p, -5) == ""
+
+
 async def test_log_endpoint_returns_named_files(client):
     body = await (await client.get("/api/jobs/ideogram/log?lines=5")).json()
     assert [f["name"] for f in body["files"]] == [
@@ -314,7 +328,53 @@ async def test_log_endpoint_returns_named_files(client):
     ]
 
 
-async def test_outputs_lists_newest_first(client):
+async def test_log_endpoint_rejects_a_non_numeric_lines_value(client):
+    resp = await client.get("/api/jobs/ideogram/log?lines=nope")
+    assert resp.status == 400
+
+
+async def test_log_endpoint_clamps_a_zero_lines_value_to_empty_text(client):
+    body = await (await client.get("/api/jobs/ideogram/log?lines=0")).json()
+    assert all(f["text"] == "" for f in body["files"])
+
+
+async def test_log_endpoint_clamps_a_negative_lines_value_to_empty_text(client):
+    body = await (await client.get("/api/jobs/ideogram/log?lines=-5")).json()
+    assert all(f["text"] == "" for f in body["files"])
+
+
+async def test_outputs_lists_newest_first(aiohttp_client, tmp_path):
+    """Sorted by mtime descending -- not by filename.
+
+    Names are deliberately non-alphabetical against age ("a.png" is newest,
+    "c.png" is oldest) so a regression to sort-by-name would fail this.
+    """
+    out_dir = tmp_path / "outputs"
+    out_dir.mkdir()
+    base = 1_700_000_000
+    for name, age in [("a.png", 0), ("b.png", 10), ("c.png", 20)]:
+        f = out_dir / name
+        f.write_bytes(b"x")
+        os.utime(f, (base - age, base - age))
+
+    registry = {"ideogram": {"output_path": out_dir}}
+    client = await aiohttp_client(psrv.make_app(runner=FakeRunner(), registry=registry))
+
+    body = await (await client.get("/api/jobs/ideogram/outputs?n=3")).json()
+    assert [o["name"] for o in body["outputs"]] == ["a.png", "b.png", "c.png"]
+    mtimes = [o["mtime"] for o in body["outputs"]]
+    assert mtimes == sorted(mtimes, reverse=True)
+
+
+async def test_outputs_lists_newest_first_smoke_on_the_real_output_dir(client):
+    """Optional smoke test against the real, gitignored output directory.
+
+    Skipped when it's absent so a fresh checkout never fails here -- the real
+    coverage for "sorted by mtime, not by name" is the tmp_path test above.
+    """
+    real_dir = psrv.ROOT / "output" / "BinaryVeritas"
+    if not real_dir.is_dir():
+        pytest.skip("output/BinaryVeritas not present on this checkout")
     body = await (await client.get("/api/jobs/ideogram/outputs?n=3")).json()
     names = [o["name"] for o in body["outputs"]]
     assert len(names) <= 3
@@ -325,6 +385,16 @@ async def test_outputs_lists_newest_first(client):
 async def test_outputs_is_empty_for_a_job_without_an_output_dir(client):
     body = await (await client.get("/api/jobs/gallery/outputs")).json()
     assert body["outputs"] == []
+
+
+async def test_outputs_rejects_a_non_numeric_n_value(client):
+    resp = await client.get("/api/jobs/ideogram/outputs?n=nope")
+    assert resp.status == 400
+
+
+async def test_outputs_clamps_a_non_positive_n_to_at_least_one(client):
+    body = await (await client.get("/api/jobs/ideogram/outputs?n=0")).json()
+    assert len(body["outputs"]) <= 1
 
 
 async def test_output_file_rejects_a_traversal_attempt(client):

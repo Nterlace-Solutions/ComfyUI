@@ -235,8 +235,12 @@ def tail(path: Path, lines: int) -> str:
     """Last `lines` lines, read from the end.
 
     The launchd .out.log files grow without bound, so this seeks rather than
-    reading the file into memory.
+    reading the file into memory. `lines <= 0` returns "" outright -- with
+    `lines == 0`, `text.splitlines()[-lines:]` would otherwise slice as
+    `[0:]` and return everything read, defeating the whole point.
     """
+    if lines <= 0:
+        return ""
     try:
         size = path.stat().st_size
     except OSError:
@@ -255,7 +259,7 @@ def tail(path: Path, lines: int) -> str:
 async def get_log(request: web.Request) -> web.Response:
     job = job_or_404(request)
     try:
-        lines = min(int(request.query.get("lines", 200)), MAX_LOG_LINES)
+        lines = max(0, min(int(request.query.get("lines", 200)), MAX_LOG_LINES))
     except ValueError:
         return _err("lines must be a number")
     return web.json_response({"files": [
@@ -277,6 +281,12 @@ async def stream_log(request: web.Request) -> web.StreamResponse:
     try:
         while True:
             await asyncio.sleep(1.0)
+            transport = request.transport
+            if transport is None or transport.is_closing():
+                # Client is gone. Without this check we'd only notice on the
+                # next failed write -- up to an hour away for a log that's
+                # appended roughly hourly, leaving the task alive that long.
+                break
             if not path.exists():
                 continue
             size = path.stat().st_size
@@ -289,8 +299,15 @@ async def stream_log(request: web.Request) -> web.StreamResponse:
                 offset = size
                 for line in chunk.splitlines():
                     await resp.write(f"data: {line}\n\n".encode())
-    except (ConnectionResetError, asyncio.CancelledError):
+    except ConnectionResetError:
         pass
+    except asyncio.CancelledError:
+        # aiohttp cancels the request task on disconnect/shutdown; swallowing
+        # this would be an anti-pattern -- let it propagate after the `with`
+        # blocks above have already unwound the file handle.
+        raise
+    else:
+        await resp.write_eof()
     return resp
 
 
@@ -300,7 +317,7 @@ async def get_outputs(request: web.Request) -> web.Response:
     if directory is None or not directory.is_dir():
         return web.json_response({"outputs": []})
     try:
-        count = min(int(request.query.get("n", 6)), 50)
+        count = max(1, min(int(request.query.get("n", 6)), 50))
     except ValueError:
         return _err("n must be a number")
     files = [p for p in directory.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES]
