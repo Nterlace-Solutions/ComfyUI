@@ -73,11 +73,17 @@ def _err(message: str, status: int = 400) -> web.Response:
     return web.json_response({"error": message}, status=status)
 
 
-def _status(runner, label: str) -> dict:
-    """Parse `launchctl print` for one job."""
+async def _status(runner, label: str) -> dict:
+    """Parse `launchctl print` for one job.
+
+    Runs the (synchronous, possibly injected-for-tests) runner in a thread so
+    an async handler awaiting this never blocks the event loop on a real
+    `launchctl print` -- get_jobs calls this once per job, every poll.
+    """
     domain = f"gui/{os.getuid()}"
-    proc = runner(["/bin/launchctl", "print", f"{domain}/{label}"],
-                  capture_output=True, text=True)
+    proc = await asyncio.to_thread(
+        runner, ["/bin/launchctl", "print", f"{domain}/{label}"],
+        capture_output=True, text=True)
     if proc.returncode != 0:
         return {"loaded": False, "pid": None, "last_exit": None, "state": None}
 
@@ -109,7 +115,7 @@ async def get_jobs(request: web.Request) -> web.Response:
             "editable": job["editable"],
             "schedule_editable": job["schedule_editable"],
             "has_outputs": job["output_path"] is not None,
-            "status": _status(runner, job["label"]),
+            "status": await _status(runner, job["label"]),
             "schedule": panel_sched.parse(job["plist_path"]),
         })
     return web.json_response({"jobs": out})
@@ -252,10 +258,20 @@ async def put_schedule(request: web.Request) -> web.Response:
     except json.JSONDecodeError:
         return _err("body is not valid JSON")
     try:
-        result = panel_sched.install(job["plist_path"], model,
-                                     runner=request.app["runner"])
+        result = await asyncio.to_thread(
+            panel_sched.install, job["plist_path"], model, runner=request.app["runner"])
     except panel_sched.ScheduleError as e:
-        return _err(str(e))
+        message = str(e)
+        if message.startswith("UNLOADED:"):
+            # install() couldn't roll back: the job is now stopped, and a 400
+            # answered by a toast that auto-hides after a few seconds is the
+            # only trace of it if nobody is watching the tab. Print to stderr
+            # so launchd captures it into logs/panel.err.log, and answer 500
+            # -- this is a failure that left something broken, not a merely
+            # rejected input -- so app.js can key off it to keep the toast up.
+            print(f"panel_server: {message}", file=sys.stderr)  # noqa: T201 - launchd captures stderr
+            return _err(message, 500)
+        return _err(message)
     except OSError as e:
         return _err(f"could not write the plist: {e}", 500)
     return web.json_response({
@@ -296,12 +312,12 @@ async def post_action(request: web.Request) -> web.Response:
                  (["/bin/launchctl", "bootstrap", _domain(), installed], True)]
 
     for argv, decisive in steps:
-        result = runner(argv, capture_output=True, text=True)
+        result = await asyncio.to_thread(runner, argv, capture_output=True, text=True)
         if decisive and result.returncode != 0:
             err = (result.stderr or "").strip() or result.returncode
             return _err(f"launchctl {argv[1]} failed: {err}")
 
-    return web.json_response({"ok": True, "status": _status(runner, label)})
+    return web.json_response({"ok": True, "status": await _status(runner, label)})
 
 
 def tail(path: Path, lines: int) -> str:

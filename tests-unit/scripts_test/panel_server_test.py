@@ -9,6 +9,7 @@ hourly poster job and 75-minute nightly render.
     venv/bin/pytest tests-unit/scripts_test/panel_server_test.py -v
 """
 import io
+import json
 import os
 import subprocess
 import urllib.error
@@ -112,16 +113,44 @@ async def test_put_config_rejects_a_broken_template(client):
     assert resp.status == 400
 
 
-async def test_put_config_saves_and_reads_back(client, monkeypatch, tmp_path):
+async def test_put_config_saves_and_reads_back(aiohttp_client, monkeypatch, tmp_path):
+    """A real PUT through the server, but the whole jobs/ tree it writes into
+    is a temp dir -- the real jobs/ideogram/config.json (the live hourly
+    poster job's config) is never touched. Mirrors
+    test_put_schedule_success_writes_the_plist_and_backs_it_up below: this is
+    the config-side seam, that one is the schedule-side seam.
+    """
     import scripts.jobcfg as jc
+
+    job_dir = tmp_path / "ideogram"
+    job_dir.mkdir()
+    real_schema = (psrv.ROOT / "jobs" / "ideogram" / "schema.json").read_text()
+    (job_dir / "schema.json").write_text(real_schema)
+
+    monkeypatch.setattr(jc, "JOBS_DIR", tmp_path)
     monkeypatch.setattr(jc, "BACKUP_DIR", tmp_path / "backups")
-    try:
-        resp = await client.put("/api/jobs/ideogram/config", json={"max_attempts": 6})
-        assert resp.status == 200
-        body = await (await client.get("/api/jobs/ideogram/config")).json()
-        assert body["values"] == {"max_attempts": 6}
-    finally:
-        jc.save("ideogram", {})
+
+    registry = {
+        "ideogram": {
+            "id": "ideogram",
+            "label": "com.binaryveritas.ideogram",
+            "title": "Binary Veritas",
+            "plist_path": psrv.ROOT / "launchd" / "com.binaryveritas.ideogram.plist",
+            "log_paths": [],
+            "output_path": None,
+            "editable": True,
+            "schedule_editable": True,
+        },
+    }
+    client = await aiohttp_client(psrv.make_app(runner=FakeRunner(), registry=registry))
+
+    resp = await client.put("/api/jobs/ideogram/config", json={"max_attempts": 6})
+    assert resp.status == 200
+    body = await (await client.get("/api/jobs/ideogram/config")).json()
+    assert body["values"] == {"max_attempts": 6}
+
+    # Landed under the temp jobs/ tree, not the real one.
+    assert json.loads((job_dir / "config.json").read_text()) == {"max_attempts": 6}
 
 
 async def test_unknown_job_id_is_404(client):
@@ -372,6 +401,56 @@ async def test_put_schedule_success_writes_the_plist_and_backs_it_up(aiohttp_cli
 
     # The installed copy the LaunchAgents seam points at was written too.
     assert (fake_launch_agents / "com.binaryveritas.ideogram.plist").read_bytes() == tmp_plist.read_bytes()
+
+
+async def test_put_schedule_reports_an_unloaded_job_as_a_server_error(aiohttp_client, tmp_path, monkeypatch, capsys):
+    """install() raises a distinct "UNLOADED:" ScheduleError when both the
+    bootstrap of the new schedule AND the rollback bootstrap fail -- the job
+    is left stopped. That must not look like an ordinary rejected-input 400:
+    nothing else records it (logs/panel.err.log would otherwise stay empty),
+    so it must be printed to stderr (launchd captures panel.err.log) and
+    answered as a 500, distinct from every other schedule validation error.
+    """
+    import scripts.panel_sched as psched
+
+    fake_launch_agents = tmp_path / "LaunchAgents"
+    fake_launch_agents.mkdir()
+    monkeypatch.setattr(psched, "LAUNCH_AGENTS", fake_launch_agents)
+    monkeypatch.setattr(psched, "PLIST_BACKUP_DIR", tmp_path / "backups")
+
+    real_plist = psrv.ROOT / "launchd" / "com.binaryveritas.ideogram.plist"
+    tmp_plist = tmp_path / "com.binaryveritas.ideogram.plist"
+    tmp_plist.write_bytes(real_plist.read_bytes())
+    (fake_launch_agents / "com.binaryveritas.ideogram.plist").write_bytes(real_plist.read_bytes())
+
+    registry = {
+        "ideogram": {
+            "id": "ideogram",
+            "label": "com.binaryveritas.ideogram",
+            "title": "Binary Veritas",
+            "plist_path": tmp_plist,
+            "log_paths": [],
+            "output_path": None,
+            "editable": True,
+            "schedule_editable": True,
+        },
+    }
+    # Every bootstrap call fails -- both the initial one and the rollback's
+    # retry -- which is exactly install()'s "the job is now unloaded" case.
+    runner = SelectiveFailRunner(fail_on=("bootstrap",))
+    client = await aiohttp_client(psrv.make_app(runner=runner, registry=registry))
+
+    resp = await client.put("/api/jobs/ideogram/schedule",
+                            json={"mode": "daily_at", "time": "03:00"})
+    assert resp.status == 500
+    error = (await resp.json())["error"]
+    assert "UNLOADED" in error
+    assert "com.binaryveritas.ideogram" in error
+
+    # And it left a trace on stderr, not just in the HTTP response a closed
+    # tab never sees -- launchd redirects this into logs/panel.err.log.
+    captured = capsys.readouterr()
+    assert "UNLOADED" in captured.err
 
 
 # --- logs and outputs --------------------------------------------------------
