@@ -97,15 +97,6 @@
       "default": 128
     },
     {
-      "key": "prune",
-      "type": "int",
-      "min": 0,
-      "max": 365,
-      "label": "Keep N outputs",
-      "help": "0 keeps everything. The launchd agent passes 30.",
-      "default": 30
-    },
-    {
       "key": "tile_poll_tries",
       "type": "int",
       "min": 60,

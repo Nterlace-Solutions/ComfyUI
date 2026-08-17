@@ -81,20 +81,38 @@ def test_demotivator_defaults_match_the_driver():
 
 
 def test_background_defaults_match_the_driver():
+    """Every schema key must map to a driver constant (or documented argparse
+    default) it actually feeds -- not just the ones this test happens to
+    check. This is a drift test with teeth: it used to assert nine of the
+    eleven keys and silently skip `prune`, which is why an inert knob (the
+    background plist pins --prune 30 explicitly, so a config override could
+    never win) went unnoticed. Asserting `set(d) == set(driver_values)` means
+    a schema key added without a matching driver hookup fails loudly here
+    instead of quietly doing nothing in the panel.
+    """
     import scripts.bg_generate as bg
     import scripts.bg_prompt as bp
     import scripts.bg_tiles as bt
     d = jc.defaults("background")
-    assert d["instruction"] == bp.INSTRUCTION
-    assert d["subject_pool"] == bp.SUBJECT_POOL
-    assert d["tile_prompt"] == bg.TILE_PROMPT
-    assert d["base_width"] == bg.BASE_W
-    assert d["base_height"] == bg.BASE_H
-    assert d["tile_poll_tries"] == bg.TILE_POLL_TRIES
-    assert d["steps"] == 8
-    assert d["denoise"] == bt.DENOISE_HI
-    assert d["tile"] == bt.TILE
-    assert d["overlap"] == bt.OVERLAP
+    driver_values = {
+        "instruction": bp.INSTRUCTION,
+        "subject_pool": bp.SUBJECT_POOL,
+        "tile_prompt": bg.TILE_PROMPT,
+        "base_width": bg.BASE_W,
+        "base_height": bg.BASE_H,
+        "tile_poll_tries": bg.TILE_POLL_TRIES,
+        "steps": 8,  # bg_generate's --steps argparse default; no named constant
+        "denoise": bt.DENOISE_HI,
+        "tile": bt.TILE,
+        "overlap": bt.OVERLAP,
+        "gemma": bp.GEMMA,
+    }
+    assert set(d) == set(driver_values), (
+        "every background schema field must have a corresponding driver "
+        "constant here, or an edit to it in the panel silently does nothing"
+    )
+    for key, expected in driver_values.items():
+        assert d[key] == expected, key
 
 
 def test_render_defaults_match_the_workflow_templates():

@@ -289,7 +289,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--png", action="store_true")
     p.add_argument("--keep-intermediates", action="store_true")
     p.add_argument("--out", default=str(ROOT / "output" / "Backgrounds" / "manual"))
-    p.add_argument("--prune", type=int, default=CFG.get("prune", 0),
+    # Not sourced from CFG: the launchd agent's plist passes --prune 30
+    # explicitly, so this default can never win on a scheduled run and the
+    # panel does not expose a "prune" config knob (see jobs/background/schema.json).
+    # This default only governs manual, no-flag invocations from a terminal.
+    p.add_argument("--prune", type=int, default=0,
                    help="keep only the newest N outputs in --out (0 = never prune)")
     p.add_argument("--edit", default=None, help="path to an existing image to edit")
     p.add_argument("--region", default=None,
