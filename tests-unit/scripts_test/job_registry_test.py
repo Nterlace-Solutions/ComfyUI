@@ -119,3 +119,12 @@ def test_instruction_defaults_declare_the_placeholders_their_drivers_pass():
     assert placeholders_of("ideogram", "scene_instruction") == {"quote", "source", "subject"}
     assert placeholders_of("demotivator", "scene_instruction") == {"subject"}
     assert placeholders_of("background", "instruction") == {"subject"}
+
+
+def test_background_tile_and_overlap_ranges_cannot_overlap():
+    """tile_origins (scripts/bg_tiles.py) degenerates when overlap >= tile: it
+    returns zero tiles at the boundary and raises ZeroDivisionError just inside
+    it. The panel must not let a user pick in-range values that brick the
+    render, so the declared bounds alone must guarantee overlap < tile."""
+    fields = {f["key"]: f for f in jc.load_schema("background")["fields"]}
+    assert fields["overlap"]["max"] < fields["tile"]["min"]

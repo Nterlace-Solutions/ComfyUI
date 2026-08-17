@@ -81,7 +81,7 @@
     {
       "key": "tile",
       "type": "int",
-      "min": 256,
+      "min": 512,
       "max": 2048,
       "step": 64,
       "label": "Tile size",
@@ -91,7 +91,7 @@
       "key": "overlap",
       "type": "int",
       "min": 0,
-      "max": 512,
+      "max": 256,
       "step": 16,
       "label": "Tile overlap",
       "default": 128
